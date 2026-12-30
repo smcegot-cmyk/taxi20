@@ -1,0 +1,1135 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Taxi 20"><meta name="theme-color" content="#f7c948"><link rel="icon" href="data:,">
+<title>TAXI 20 · Nuevo León</title>
+<script>
+/* v4.4: que los botones respondan siempre en iPhone.
+   Si el guardado del navegador truena (abrir dentro de WhatsApp, vista previa
+   de archivo, modo privado), antes moría todo el programa y tocar no hacía nada.
+   Ahora se usa memoria temporal y la app sigue viva. */
+(function(){
+  var ok=false;
+  try{localStorage.setItem('__t20','1');localStorage.removeItem('__t20');ok=true}catch(e){}
+  if(!ok){
+    var mem={};
+    var store={getItem:function(k){return k in mem?mem[k]:null},
+      setItem:function(k,v){mem[k]=String(v)},
+      removeItem:function(k){delete mem[k]},
+      clear:function(){mem={}},key:function(i){return Object.keys(mem)[i]||null}};
+    try{Object.defineProperty(window,'localStorage',{value:store,configurable:true})}catch(e){}
+    window.__t20SinGuardado=true;
+  }
+  function aviso(msg){
+    var t=document.getElementById('t20Aviso');
+    if(!t){t=document.createElement('div');t.id='t20Aviso';
+      t.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:99999;background:#f7c948;color:#111;font:700 17px system-ui;padding:16px;border-radius:14px;box-shadow:0 6px 24px #000a;text-align:center';
+      (document.body||document.documentElement).appendChild(t)}
+    t.textContent=msg;t.style.display='block';
+    clearTimeout(t.__h);t.__h=setTimeout(function(){t.style.display='none'},4200);
+  }
+  window.__t20Aviso=aviso;
+  window.avisoT20=function(m){aviso(String(m))};
+  window.confirmarT20=function(m){aviso(String(m));return true};
+  window.addEventListener('error',function(e){
+    var s=document.getElementById('t20Estado');
+    if(s&&!window.__t20Listo)s.textContent='⚠️ Algo falló al cargar. Cierra y vuelve a abrir el enlace en Safari.';
+  });
+})();
+</script>
+<style>
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;min-height:52px}
+button:active{transform:scale(.98);filter:brightness(1.15)}
+body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+#barraVolver.hidden{display:none!important}
+#t20Estado{text-align:center;font-weight:800;color:#25d366;margin:10px 0 2px;font-size:16px}
+</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#111;color:#fff}header{background:#f7c948;color:#111;padding:18px;text-align:center}h1{margin:0;font-size:38px;letter-spacing:1px}.sub{font-weight:700}main{padding:14px;max-width:760px;margin:auto}.card{background:#1d1d1d;border:1px solid #333;border-radius:16px;padding:16px;margin:12px 0}label{display:block;margin:12px 0 5px;color:#ddd}input,select,textarea{width:100%;padding:14px;border-radius:10px;border:1px solid #555;background:#fff;color:#111;font-size:17px}button{width:100%;padding:16px;border:0;border-radius:12px;font-size:18px;font-weight:800;margin:8px 0;background:#f7c948;color:#111}.green{background:#25d366}.dark{background:#333;color:#fff}.red{background:#d92d20;color:#fff}.tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}.ptt{background:#d92d20;color:#fff;font-size:24px;padding:28px;border-radius:99px}.ptt.rec{background:#111;outline:5px solid #d92d20}.board{display:grid;grid-template-columns:1fr 1fr;gap:8px}.col{background:#151515;border-radius:12px;padding:10px;min-height:90px}.tabs button.active{outline:4px solid #fff}.fare{font-size:34px;font-weight:900;color:#f7c948}.small{color:#bbb;font-size:14px;line-height:1.45}.badge{display:inline-block;padding:4px 9px;border-radius:99px;background:#333}.item{border-top:1px solid #444;padding:12px 0}#map{height:330px;border-radius:14px;background:#ddd}.hidden{display:none}.opcard{background:linear-gradient(135deg,#f7c948,#fff3b0);color:#111;border-radius:18px;padding:16px;text-align:center}.opcard img{width:130px;height:130px;object-fit:cover;border-radius:50%;border:5px solid #111;background:#ddd}.stars button{width:auto;padding:8px 10px;font-size:22px;background:#333;color:#f7c948}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}#mapaVivo{height:360px;border-radius:14px;background:#ddd;z-index:1}.eta{font-size:30px;font-weight:900;color:#f7c948}.taxipin{background:#f7c948;border:3px solid #111;border-radius:50%;width:44px;height:44px;line-height:38px;text-align:center;font-size:24px;box-shadow:0 2px 8px #0008}.pinlbl{background:#111;color:#fff;border:2px solid #fff;border-radius:50%;width:36px;height:36px;line-height:32px;text-align:center;font-size:19px}.consent{background:#2a2410;border:1px solid #f7c948;border-radius:12px;padding:12px}
+
+/* v4.3 chat privado */
+.tabs{grid-template-columns:1fr 1fr 1fr 1fr 1fr}.tabs button{font-size:15px;padding:13px 2px}
+.chatcard{padding:0;overflow:hidden;background:#0b141a}
+.chathead{background:#1f2c34;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.chatava{width:46px;height:46px;border-radius:50%;background:#f7c948;color:#111;display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto}
+.chathead b{font-size:19px}.chathead .small{color:#aebac1}
+#chatLista{display:flex;flex-direction:column;gap:6px;padding:14px 10px;min-height:340px;max-height:58vh;overflow-y:auto;background:#0b141a}
+.bub{max-width:84%;padding:8px 10px 6px;border-radius:10px;font-size:16px;line-height:1.4;box-shadow:0 1px 2px #0009;word-wrap:break-word}
+.bub.mia{align-self:flex-end;background:#005c4b;border-top-right-radius:0}
+.bub.otra{align-self:flex-start;background:#202c33;border-top-left-radius:0}
+.bub .quien{font-size:13px;font-weight:800;color:#f7c948}
+.bub .hora{font-size:11px;color:#cfe3dc;text-align:right;margin-top:2px}
+.bub audio{display:none}
+.vozrow{display:flex;align-items:center;gap:9px;min-width:210px}
+.playbtn{width:44px;height:44px;flex:0 0 auto;border-radius:50%;background:#25d366;color:#06281a;font-size:19px;padding:0;margin:0}
+.ondas{display:flex;align-items:center;gap:2px;flex:1;height:30px}
+.ondas i{flex:1;background:#9fb8b0;border-radius:2px;min-height:4px}
+.ondas i.on{background:#25d366}
+.vozdur{font-size:13px;color:#cfe3dc}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#0b141a}
+.chips button{width:auto;margin:0;padding:9px 12px;font-size:14px;border-radius:99px;background:#202c33;color:#fff}
+.composer{display:flex;align-items:flex-end;gap:8px;padding:10px;background:#0b141a}
+.composer textarea{flex:1;border-radius:24px;padding:13px 16px;resize:none;max-height:110px}
+.roundbtn{width:54px;height:54px;flex:0 0 auto;border-radius:50%;font-size:24px;padding:0;margin:0;background:#25d366;color:#06281a}
+#grabBar{display:flex;align-items:center;gap:10px;padding:12px;background:#202c33}
+#grabBar .dot{width:14px;height:14px;border-radius:50%;background:#d92d20;animation:parp 1s infinite}
+@keyframes parp{50%{opacity:.25}}
+#grabBar button{width:auto;margin:0;padding:12px 16px}
+
+/* v4.3 simple: 3 botones grandes, una acción por pantalla */
+#tabsRoles,#barraOperador,#introTaxi{display:none!important}
+.bigbtn{font-size:27px;padding:30px 16px;border-radius:20px;line-height:1.25}
+.bigbtn small{display:block;font-size:16px;font-weight:600;margin-top:6px}
+#inicioSimple h2{font-size:30px;text-align:center;margin:6px 0 4px}
+#inicioSimple .sub2{text-align:center;color:#ccc;margin:0 0 14px;font-size:17px}
+#barraVolver{display:flex;gap:10px;align-items:center;margin:12px 0}
+#barraVolver button{width:auto;margin:0;padding:13px 18px;font-size:17px}
+#barraVolver b{font-size:20px}
+.masbtn{background:#333;color:#fff}
+input,select,textarea{font-size:18px;padding:16px}
+button{padding:18px}
+h2{font-size:25px}
+
+/* v4.3: botón Enviar audio ya no se tapa; micrófono rojo pulsante al grabar */
+#grabBar{display:block;padding:12px;background:#2a1414;border-top:3px solid #d92d20}
+#grabBar .grabfila{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#grabBar .dot{flex:0 0 auto}
+#grabTiempo{font-size:24px;color:#fff}
+#grabBar .grabbtns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+#grabBar .grabbtns button{width:100%;margin:0;padding:20px 8px;font-size:21px;border-radius:14px;min-height:68px}
+#btnEnviarAudio{background:#25d366;color:#06281a}
+#btnCancelarAudio{background:#333;color:#fff;outline:2px solid #888}
+#grabBar.hidden{display:none!important}
+#micBtn.grabando{background:#d92d20!important;color:#fff;animation:micPulso .8s infinite;outline:4px solid #ff8a80}
+@keyframes micPulso{0%{transform:scale(1)}50%{transform:scale(1.18)}100%{transform:scale(1)}}
+body{padding-bottom:env(safe-area-inset-bottom)}
+header{padding-top:calc(18px + env(safe-area-inset-top))}
+#instalarIOS{background:#fff8dc;color:#111;border:3px solid #f7c948}
+#instalarIOS ol{margin:8px 0;padding-left:22px;line-height:1.55;font-size:16px}
+#instalarIOS button{background:#111;color:#fff}
+input,select,textarea{font-size:16px}
+</style></head><body>
+<header><h1>🚕 TAXI 20</h1><div class="sub">Cadereyta Jiménez · Nuevo León · v4.4 iPhone</div></header>
+<main><p id="t20Estado">⏳ Cargando Taxi 20…</p>
+<div class="card hidden" id="instalarIOS">
+<b style="font-size:20px">📱 Pon Taxi 20 en tu iPhone</b>
+<ol>
+<li>Si lo abriste dentro de WhatsApp y los botones no responden, toca <b>•••</b> o el icono de Safari y elige <b>Abrir en Safari</b>.</li>
+<li>Toca <b>Compartir</b> ⬆️ abajo en Safari.</li>
+<li>Toca <b>Agregar a pantalla de inicio</b> y luego <b>Agregar</b>.</li>
+<li>Abre <b>Taxi 20</b> desde el icono nuevo y ahí entra o solicita tu acceso. No te registres antes en la pestaña de Safari: el iPhone guarda los datos por separado.</li>
+</ol>
+<div class="small" style="color:#333">Es la misma Taxi 20 y el mismo servidor que en Android. El administrador aprueba operadores y central: nadie entra solo.</div>
+<button onclick="document.getElementById('instalarIOS').classList.add('hidden');try{localStorage.setItem('taxi20_ios_instalar_oculto','1')}catch(e){}">Ya la puse en mi pantalla</button>
+</div>
+<div class="card hidden" id="introTaxi"><b>Taxi 20 Cadereyta: central por WhatsApp, no Uber.</b><div class="small">Así trabaja el grupo: el pasajero pide al número de central, central lo manda al grupo Taxi 20 y asigna al operador más cercano. Cuando se asigna, el pasajero ve la tarjeta del operador que va por él. El operador avisa: en camino, llegué, <b>cliente a bordo</b> y viaje terminado, y todo queda en el canal del grupo. 🙋 Pasajero solo pide y sigue su viaje. 🚕 Chofer y 📻 Central solo para operadores. El <b>administrador</b> protege la app desde su panel de control con correo y contraseña. Los operadores aprobados trabajan chofer y central; central es una función entre operadores. Sin servidor, cada celular guarda lo suyo y se comparte por WhatsApp al grupo/central.</div></div>
+<section id="inicioSimple">
+<div class="card"><h2>¿Qué quieres hacer?</h2><p class="sub2">Toca una opción</p>
+<button class="bigbtn" onclick="ir('cliente')">🙋 Soy cliente<small>Pedir un taxi</small></button>
+<button class="bigbtn" onclick="ir('operador')">🚕 Soy operador<small>Ver viajes y trabajar</small></button>
+<button class="bigbtn green" onclick="ir('chat')">💬 Chat<small>Solo operadores</small></button>
+<button class="masbtn" onclick="ir('mas')">••• Más</button><button class="red hidden" id="btnCerrarInicio" onclick="cerrarSesionVisible()">🔒 Cerrar sesión</button>
+<p class="small" style="text-align:center">Taxi 20 · Cadereyta Jiménez · v4.4<br>Mismo servidor que en Android: el administrador aprueba operadores y central.</p></div>
+</section>
+<div id="barraVolver" class="hidden"><button class="dark" onclick="ir('inicio')">← Inicio</button><b id="tituloPantalla"></b><button class="red" id="btnCerrarSesion" style="margin-left:auto" onclick="cerrarSesionVisible()">🔒 Cerrar sesión</button></div>
+<section id="masSimple" class="hidden">
+<div class="card"><h2>Más</h2>
+<button class="green" id="btnMasCliente" onclick="ir('cliente')">🙋 Pedir taxi</button>
+<button class="hidden" id="btnMasCentral" onclick="ir('central')">📻 Central</button>
+<button class="hidden" id="btnMasTarjeta" onclick="ir('tarjeta')">🪪 Mi tarjeta de operador</button>
+<button class="hidden" id="btnMasMapa" onclick="ir('mapa')">🗺️ Mapa de Nuevo León</button>
+<button class="hidden" id="btnMasHistorial" onclick="ir('historial')">🧾 Historial y servidor</button>
+<button class="dark" id="btnMasSolicitar" onclick="ir('operador')">🚕 Soy operador: entrar o solicitar acceso</button>
+<button class="dark" id="btnMasAdmin" onclick="ir('admin')">🛡️ Entrar como administrador</button>
+<p class="small hidden" id="notaSoloAdmin">🛡️ Historial, servidor y panel de control solo los ves tú como administrador.</p>
+<button class="dark hidden" id="btnMasCerrarOp" onclick="cerrarSesionOperador()">🔒 Cerrar sesión de operador</button>
+<p class="small" id="notaMas">Central, tarjeta de operador y mapa solo aparecen para operadores aprobados por el administrador.</p></div>
+</section>
+<div class="card hidden" id="barraOperador"><b id="sesionTxt"></b><button class="dark" onclick="cerrarSesionOperador()">🔒 Cerrar sesión operador</button></div>
+<div class="tabs hidden" id="tabsRoles"><button id="tabP" class="active" onclick="modo('p')">🙋 Pasajero</button><button id="tabD" onclick="modo('d')">🚕 Chofer</button><button id="tabC" onclick="modo('c')">📻 Central</button><button id="tabH" onclick="modo('h')">💬 Chat</button><button id="tabA" class="hidden" onclick="modo('a')">🛡️ Panel</button></div>
+
+<section id="pasajero">
+<div class="card"><h2>🙋 Pedir taxi</h2>
+<label>Tu nombre</label><input id="nombre" placeholder="Nombre">
+<label>Tu WhatsApp (10 dígitos)</label><input id="telefono" inputmode="tel" placeholder="81...">
+<label>¿Dónde te recogemos?</label><select id="origen" onchange="estimar()"></select>
+<input id="origenLibre" placeholder="Calle, número o referencia" style="margin-top:8px">
+<label>¿A dónde vas?</label><select id="destino" onchange="estimar()"></select>
+<input id="destinoLibre" placeholder="Calle, número o referencia" style="margin-top:8px">
+<div class="row"><div><label>Pasajeros</label><select id="pasajeros"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+<div><label>Hora</label><select id="hora"><option>Ahora</option><option>En 15 minutos</option><option>En 30 minutos</option><option>Programar por WhatsApp</option></select></div></div>
+<label>Nota para el chofer</label><textarea id="nota" rows="2" placeholder="Ej. llevo maleta, estoy en la esquina..."></textarea>
+<p class="small">Tarifa estimada, se confirma con el chofer:</p><div class="fare" id="tarifa">$--</div><div class="small" id="distancia"></div>
+<button onclick="pedir()">🚕 PEDIR TAXI 20</button>
+<button class="green" onclick="whats()">💬 Enviar solicitud a central por WhatsApp</button><button class="dark" onclick="whatsGrupo()">📻 Compartir al grupo Taxi 20</button>
+<button class="dark" onclick="ubicacion()">📍 Usar mi ubicación como referencia</button>
+<div class="small" id="estado"></div></div>
+<div class="card"><h2>🧾 Mi viaje Taxi 20</h2><div class="small" id="centralInfoPasajero"></div><div id="miViaje"><p class="small">Todavía no pides taxi. Cuando central te asigne operador, aquí verás su tarjeta con foto, nombre y unidad.</p></div></div>
+<div class="card"><h2>🗺️ Tu taxi en vivo</h2>
+<div id="mapaVivo"></div>
+<div class="eta" id="vivoEta">—</div>
+<div id="vivoInfo"><p class="small">Cuando central asigne tu operador y vaya en camino, aquí verás el taxi moviéndose en el mapa: primero hacia donde te recoge y, ya con cliente a bordo, el trayecto a tu destino.</p></div>
+<button class="dark" onclick="probarVivo()">▶️ Probar mapa en vivo (simulación local)</button>
+<p class="small">Privacidad: el operador comparte su ubicación solo durante tu viaje y con su permiso. En un solo celular esto es una <b>simulación local de prueba</b> etiquetada como tal; entre celulares distintos, la ubicación real viaja por el servidor Taxi 20 cuando está conectado.</p></div>
+</section>
+<section id="accesoOperador">
+<div class="card"><h2>🔐 Acceso operadores</h2>
+<p class="small">🚕 Operador y 📻 Central son <b>solo con aprobación del administrador</b>. Nadie entra solo escribiendo su nombre. Si eres nuevo, deja tu solicitud y espera a que el administrador te apruebe y te dé tu código. El pasajero no necesita código.</p>
+<button class="dark" onclick="toggleAcceso()">🔐 Soy operador Taxi 20</button>
+<div id="panelAcceso" class="hidden">
+<div id="setupPrimerOperador" class="hidden"><h3>Primer operador en este celular</h3>
+<p class="small">Taxi 20 es solo de operadores. El primer operador se registra con su código personal; después, cualquier operador aprobado puede aprobar a los demás. Central es una función que hace un operador en su turno, no un jefe.</p>
+<label>Tu nombre</label><input id="setupNombre" placeholder="Nombre">
+<label>Unidad / placas</label><input id="setupUnidad" placeholder="Ej. Taxi 20 · ABC-123">
+<label>WhatsApp</label><input id="setupTelefono" inputmode="tel" placeholder="81...">
+<label>Función en tu turno</label><select id="setupRol"><option value="operador">Operador / chofer</option><option value="central">Central (operador en turno de central)</option><option value="ambos">🚕📻 Operador + Central (las dos funciones)</option></select>
+<label>Tu código personal de operador (mínimo 4)</label><input id="setupCodigo" type="password" placeholder="Código personal">
+<button onclick="configurarPrimerOperador()">✅ Registrarme como operador y entrar</button></div>
+<div id="loginOperador">
+<label>Nombre o unidad del operador</label><input id="loginNombre" placeholder="Ej. Juan o Taxi 20-1">
+<label>Tu código personal de operador</label><input id="loginCodigo" type="password" placeholder="Código">
+<button onclick="entrarOperador()">🚕 Entrar como operador</button>
+<h3>Solicitar acceso (queda pendiente)</h3><p class="small">Tu solicitud queda <b>pendiente</b>. No puedes entrar a Operador, Central ni Chat hasta que el administrador te apruebe en su panel, te asigne función (operador, central, o <b>operador + central</b> si hace las dos) y te entregue tu código personal.</p>
+<label>Nombre</label><input id="solNombre" placeholder="Nombre">
+<label>Unidad / placas</label><input id="solUnidad" placeholder="Ej. Taxi 20-2 · ABC-123">
+<label>WhatsApp</label><input id="solTelefono" inputmode="tel" placeholder="81...">
+<label>Función que solicitas</label><select id="solRol"><option value="operador">🚕 Operador / chofer</option><option value="central">📻 Central (operador en turno de central)</option><option value="ambos">🚕📻 Operador + Central (las dos funciones)</option></select>
+<button class="dark" onclick="solicitarAcceso()">📩 Enviar solicitud al administrador</button>
+</div>
+<div class="small" id="accesoEstado"></div>
+<p class="small">En este prototipo la aprobación se guarda en este celular. Para aprobar choferes en otros teléfonos se necesita activar cuentas en el servidor Taxi 20; sin eso, cada celular lleva su lista.</p>
+</div></div>
+</section>
+
+<section id="accesoAdmin">
+<div class="card"><h2>🛡️ Administrador Taxi 20</h2>
+<p class="small">Panel de control protegido con correo y contraseña. Solo el administrador aprueba operadores, revisa viajes y cambia ajustes. <b>La contraseña se crea aquí en la app la primera vez; nunca la mandes por chat.</b></p>
+<button class="dark" onclick="toggleAdmin()">🛡️ Soy el administrador</button>
+<div id="panelAdminLogin" class="hidden">
+<div id="setupAdmin" class="hidden"><h3>Primera configuración del administrador</h3>
+<p class="small">Haz esto tú primero, Gama, antes de compartir la app. Tu correo y contraseña quedan guardados con hash en este celular (no se ve la contraseña). Con servidor activado, esta misma cuenta se conecta a Supabase Auth.</p>
+<label>Tu correo de administrador</label><input id="adminSetupEmail" type="email" placeholder="correo@ejemplo.com">
+<label>Crea tu contraseña (mínimo 8)</label><input id="adminSetupPass" type="password" placeholder="Contraseña">
+<label>Repite tu contraseña</label><input id="adminSetupPass2" type="password" placeholder="Repite la contraseña">
+<button onclick="configurarAdmin()">🛡️ Crear administrador y entrar al panel</button></div>
+<div id="loginAdmin">
+<label>Correo de administrador</label><input id="adminEmail" type="email" placeholder="correo@ejemplo.com">
+<label>Contraseña</label><input id="adminPass" type="password" placeholder="Contraseña">
+<button onclick="entrarAdmin()">🛡️ Entrar al panel de control</button></div>
+<div class="small" id="adminEstado"></div>
+<p class="small">Protección honesta: en este prototipo local, el panel protege este celular. Para proteger todos los teléfonos a la vez se activa el servidor Taxi 20 con cuentas; la app ya trae la pantalla de servidor y tablas separadas.</p>
+</div></div>
+</section>
+
+<section id="chofer" class="hidden">
+<div class="card"><h2>🚕 Operador</h2><label>Nombre del chofer</label><input id="choferNombre" placeholder="Nombre">
+<label>Unidad / placas</label><input id="unidad" placeholder="Ej. Taxi 20 · ABC-123">
+<button id="dispBtn" onclick="disponible()">🟢 Estoy disponible</button>
+<div class="small" id="dispTxt"></div></div>
+<div class="card"><h2>🪪 Tarjeta digital del operador</h2>
+<div class="opcard"><img id="opFoto" alt="Foto del operador" style="display:none" onerror="this.style.display='none'"><h2 id="opNombreCard">Operador Taxi 20</h2><div id="opUnidadCard">Unidad / placas</div><div id="opTelCard"></div><div id="opRatingCard">⭐ Sin calificaciones todavía</div><b>TAXI 20 · Nuevo León</b></div>
+<label>Foto del operador</label><input id="opFotoInput" type="file" accept="image/*" onchange="subirFoto(event)">
+<label>WhatsApp del operador</label><input id="opTelefono" inputmode="tel" placeholder="81...">
+<button onclick="guardarOperador()">💾 Guardar tarjeta digital</button>
+<button class="green" onclick="compartirTarjeta()">💬 Compartir tarjeta por WhatsApp</button>
+<p class="small">La foto se guarda en este celular. Con servidor Taxi 20 se podrá publicar para que el pasajero vea quién lo recoge.</p></div>
+<div class="card"><h2>📍 Compartir mi ubicación en vivo</h2>
+<div class="consent"><label style="margin:0"><input type="checkbox" id="consentGPS" style="width:auto;transform:scale(1.5);margin-right:10px"> <b>Acepto compartir mi ubicación GPS</b> solo mientras llevo un viaje activo (en camino, llegué o cliente a bordo), para que el pasajero y central vean el taxi en el mapa.</label>
+<p class="small">Se apaga solo al terminar o cancelar el viaje, y puedes apagarlo cuando quieras. Sin viaje activo no se comparte nada. En este prototipo sin servidor, tu GPS se guarda en este celular; con servidor Taxi 20 conectado se sube para que el pasajero lo vea en su teléfono.</p></div>
+<button onclick="toggleGPSVivo()" id="gpsBtn">📍 Activar ubicación en vivo</button>
+<div class="small" id="gpsEstado">Ubicación en vivo apagada.</div></div>
+<div class="card"><h2>Solicitudes</h2><div id="lista"></div></div>
+</section>
+
+
+<section id="central" class="hidden">
+<div class="card"><h2>👥 Operadores Taxi 20</h2>
+<p class="small">Solo operadores aprobados por el administrador. Si el mismo operador también es central de radio, el administrador lo aprueba como <b>🚕📻 Operador + Central</b> y él cambia de modo con los botones de arriba, sin cerrar sesión.</p>
+<h3>Solicitudes pendientes</h3><div id="pendientes"></div>
+<h3>Agregar operador aprobado</h3>
+<label>Nombre</label><input id="nuevoOpNombre" placeholder="Nombre">
+<label>Unidad / placas</label><input id="nuevoOpUnidad" placeholder="Ej. Taxi 20-2">
+<label>WhatsApp</label><input id="nuevoOpTelefono" inputmode="tel" placeholder="81...">
+<label>Código personal que le entregarás</label><input id="nuevoOpCodigo" type="password" placeholder="Código personal">
+<label>Función</label><select id="nuevoOpRol"><option value="operador">Operador / chofer</option><option value="central">Central (operador en turno de central)</option><option value="ambos">🚕📻 Operador + Central (las dos funciones)</option></select>
+<button onclick="agregarOperadorAprobado()">✅ Aprobar operador</button>
+<h3>Operadores aprobados</h3><div id="aprobados"></div>
+<div class="small" id="gestionEstado"></div></div>
+<div class="card"><h2>☎️ Central Taxi 20 (WhatsApp)</h2><p class="small">El número que comparten con los clientes. El pasajero manda ahí su solicitud, central la publica en el grupo y asigna al más cercano.</p><label>Nombre del grupo</label><input id="grupoNombre" placeholder="Taxi 20"><label>Número de central (10 dígitos)</label><input id="centralTel" inputmode="tel" placeholder="81..."><button onclick="guardarCentral()">💾 Guardar central</button><div class="small" id="centralEstado"></div></div>
+<div class="card"><h2>💬 Chat privado Taxi 20</h2>
+<p class="small">La comunicación de operadores y central ahora está en su propio apartado de chat privado, como WhatsApp: mensajes de texto y notas de voz que se reproducen en la burbuja.</p>
+<button class="green" onclick="modo('h')">💬 Abrir chat privado</button></div>
+
+<div class="card"><h2>🧭 Tablero de central</h2><div class="board" id="board"></div></div>
+
+<div class="card"><h2>🚕 Choferes y estado</h2>
+<label>Agregar chofer / unidad</label><input id="nuevoChofer" placeholder="Ej. Juan · Taxi 20-1"><label>WhatsApp del operador</label><input id="nuevoChoferTel" inputmode="tel" placeholder="81..."><label>Zona donde está ahorita (para asignar al más cercano)</label><select id="nuevoChoferZona"></select>
+<button onclick="agregarChofer()">Agregar chofer</button><div id="choferes"></div></div>
+
+<div class="card"><h2>📋 Cola de asignación</h2><p class="small">Central elige chofer disponible y asigna el viaje pendiente.</p><div id="cola"></div></div>
+</section>
+<section id="chatPrivado" class="hidden">
+<div class="card chatcard">
+<div class="chathead"><div class="chatava">🚕</div><div><b>Taxi 20 · Chat privado</b><div class="small">Solo operadores y central · texto y notas de voz</div></div></div>
+<div id="chatLista"></div>
+<div class="chips">
+<button onclick="chatRapido('🟢 Disponible')">🟢 Disponible</button>
+<button onclick="chatRapido('🟡 Ocupado')">🟡 Ocupado</button>
+<button onclick="chatRapido('📍 Llegué al punto')">📍 Llegué</button>
+<button onclick="chatRapido('🧍 Cliente a bordo')">🧍 Cliente a bordo</button>
+<button onclick="chatRapido('🏁 Viaje terminado')">🏁 Terminado</button>
+</div>
+<div id="grabBar" class="hidden"><div class="grabfila"><span class="dot"></span><b id="grabTiempo">0:00</b><span class="small">🔴 Grabando… habla ahora</span></div>
+<div class="grabbtns"><button id="btnCancelarAudio" onclick="cancelarVoz()">✖ Cancelar</button>
+<button id="btnEnviarAudio" onclick="detenerVoz()">➤ Enviar audio</button></div></div>
+<div class="composer" id="composerBar">
+<textarea id="chatTexto" rows="1" placeholder="Escribe un mensaje"></textarea>
+<button class="roundbtn" id="micBtn" onclick="grabarVoz()" title="Grabar nota de voz">🎙️</button>
+<button class="roundbtn" id="enviarBtn" onclick="chatEnviar()" title="Enviar">➤</button>
+</div>
+<div class="small" id="chatEstado" style="padding:0 14px 12px">Toca 🎙️ para grabar (se pone rojo 🔴), habla y toca ➤ Enviar audio. El audio aparece en una burbuja y se reproduce con ▶, como en WhatsApp. Chat privado de este celular por ahora; con el servidor Taxi 20 llegará a los demás teléfonos.</div>
+</div>
+</section>
+<section id="panelControl" class="hidden">
+<div class="card"><h2>🛡️ Panel de control Taxi 20</h2><div class="small" id="adminSesionTxt"></div>
+<div class="board" id="adminStats"></div>
+<button class="dark" onclick="pintarPanel()">🔄 Actualizar panel</button>
+<button class="red" onclick="cerrarAdmin()">🔒 Cerrar sesión administrador</button></div>
+<div class="card"><h2>👥 Operadores (solo administrador aprueba)</h2>
+<p class="small">Aquí apruebas solicitudes, agregas operadores, suspendes o quitas accesos. Los operadores ya no se aprueban entre ellos.</p>
+<h3>Solicitudes pendientes</h3><div id="adminPendientes"></div>
+<h3>Agregar operador aprobado</h3>
+<label>Nombre</label><input id="admOpNombre" placeholder="Nombre">
+<label>Unidad / placas</label><input id="admOpUnidad" placeholder="Ej. Taxi 20-2">
+<label>WhatsApp</label><input id="admOpTelefono" inputmode="tel" placeholder="81...">
+<label>Código personal que le entregarás</label><input id="admOpCodigo" type="password" placeholder="Código personal">
+<label>Función</label><select id="admOpRol"><option value="operador">Operador / chofer</option><option value="central">Central (operador en turno de central)</option><option value="ambos">🚕📻 Operador + Central (las dos funciones)</option></select>
+<button onclick="adminAgregarOperador()">✅ Aprobar operador</button>
+<h3>Operadores aprobados</h3><div id="adminAprobados"></div>
+<div class="small" id="adminGestionEstado"></div></div>
+<div class="card"><h2>🧾 Viajes</h2><div id="adminViajes"></div></div>
+<div class="card"><h2>⚙️ Ajustes y protección</h2>
+<label>Arranque $</label><input id="admBase" type="number">
+<label>Por km $</label><input id="admPorkm" type="number">
+<button onclick="adminGuardarTarifa()">💾 Guardar tarifa</button>
+<label>Nombre del grupo</label><input id="admGrupo" placeholder="Taxi 20">
+<label>Número de central (10 dígitos)</label><input id="admCentralTel" inputmode="tel" placeholder="81...">
+<button onclick="adminGuardarCentral()">💾 Guardar central</button>
+<button class="dark" onclick="adminRespaldo()">⬇️ Descargar respaldo (JSON sin contraseñas)</button>
+<button class="dark" onclick="modo('h')">💬 Ir al chat privado</button>
+<h3>Cambiar contraseña de administrador</h3>
+<label>Contraseña actual</label><input id="admPassActual" type="password">
+<label>Nueva contraseña (mínimo 8)</label><input id="admPassNueva" type="password">
+<button onclick="adminCambiarPass()">🔑 Cambiar contraseña</button>
+<div class="small" id="adminAjustesEstado"></div></div>
+</section>
+<div class="card hidden" id="mapaNL"><h2>Mapa de Nuevo León</h2><div id="map"></div><p class="small" id="mapaEstado">🗺️ Cargando mapa…</p><button class="dark" onclick="abrirMapaExterno()">🌐 Abrir mapa en el navegador</button><p class="small">Si no carga el mapa por internet, usa la lista de lugares. Toca un punto para ver el lugar.</p><div id="lugares"></div></div>
+<section id="soloOperador" class="hidden"><div class="card"><h2>Historial</h2><div id="historial"></div><button class="dark" onclick="borrar()">Borrar historial de este celular</button></div>
+<div class="card"><h2>☁️ Servidor Taxi 20</h2>
+<p class="small">Sí se puede conectar al mismo proyecto de servidor, pero con tablas separadas <b>taxi20_</b>, sin tocar datos de otra app. Primero se corre el SQL Taxi 20 una vez en Supabase. Pega aquí la URL del proyecto y la llave pública/publishable. <b>Nunca pegues service_role ni contraseñas.</b></p>
+<label>URL del servidor Supabase</label><input id="srvUrl" placeholder="https://xxxx.supabase.co">
+<label>Llave pública / publishable</label><input id="srvKey" placeholder="sb_publishable_...">
+<button onclick="guardarServidor()">💾 Guardar servidor</button>
+<button class="dark" onclick="probarServidor()">🔌 Probar conexión</button>
+<div class="row"><button onclick="subirServidor()">⬆️ Subir viajes</button><button onclick="bajarServidor()">⬇️ Bajar viajes</button></div>
+<div class="small" id="srvEstado">Sin servidor configurado: modo local + WhatsApp.</div></div>
+<div class="card"><h2>Ajuste de tarifa</h2><div class="row"><div><label>Arranque $</label><input id="base" type="number" value="40" onchange="guardarTarifa()"></div><div><label>Por km $</label><input id="porkm" type="number" value="12" onchange="guardarTarifa()"></div></div><p class="small">Valores de prueba. El grupo Taxi 20 debe poner su tarifa real.</p></div></section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const LUGARES=[
+["Monterrey Centro",25.686,-100.316],["San Pedro Garza García",25.657,-100.402],["Guadalupe",25.680,-100.180],["San Nicolás de los Garza",25.741,-100.302],["Apodaca",25.781,-100.188],["General Escobedo",25.795,-100.317],["Santa Catarina",25.673,-100.461],["García",25.814,-100.593],["Juárez",25.640,-100.095],["Cadereyta Jiménez",25.593,-100.000],["Valle del Roble, Cadereyta",25.603,-100.076],["Pesquería",25.785,-100.053],["El Carmen",25.936,-100.363],["Salinas Victoria",25.960,-100.295],["Ciénega de Flores",25.955,-100.166],["Santiago",25.430,-100.152],["Allende",25.278,-100.015],["Montemorelos",25.188,-99.837],["Linares",24.860,-99.567],["Sabinas Hidalgo",26.502,-100.175],["Aeropuerto Internacional de Monterrey",25.778,-100.107],["Central de Autobuses Monterrey",25.686,-100.337],["Otro lugar en Nuevo León (escribir abajo)",25.686,-100.316]];
+let viajes=JSON.parse(localStorage.getItem('taxi20_viajes')||'[]');
+let cfg=JSON.parse(localStorage.getItem('taxi20_cfg')||'{"base":40,"porkm":12,"disp":false}');
+function fill(id){let s=document.getElementById(id);LUGARES.forEach((l,i)=>{let o=document.createElement('option');o.value=i;o.textContent=l[0];s.appendChild(o)})}
+fill('origen');fill('destino');fill('nuevoChoferZona');document.getElementById('nuevoChoferZona').value=9;document.getElementById('origen').value=9;document.getElementById('destino').value=0;
+document.getElementById('base').value=cfg.base;document.getElementById('porkm').value=cfg.porkm;
+function km(a,b){let R=6371,dLa=(b[1]-a[1])*Math.PI/180,dLo=(b[2]-a[2])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.sin(dLo/2)**2;return Math.max(.7,2*R*Math.asin(Math.sqrt(x))*1.3)}
+function estimar(){let a=LUGARES[+origen.value],b=LUGARES[+destino.value],d=km(a,b),t=Math.round((+cfg.base+d*+cfg.porkm)/5)*5;tarifa.textContent='$'+t+' MXN';distancia.textContent='Distancia aprox. '+d.toFixed(1)+' km · '+a[0]+' → '+b[0];return{d,t,a,b}}
+function modo(m){if(m=='a'&&!sesionAdmin()){m='p';panelAdminLogin.classList.remove('hidden');adminEstado.textContent='🛡️ El panel es solo para el administrador con correo y contraseña.'}else if((m=='d'||m=='c'||m=='h')&&!sesionOperador()&&!sesionAdmin()){m='p';accesoEstado.textContent='🔐 Chofer, Central y el chat privado son solo para operadores aprobados.';panelAcceso.classList.remove('hidden')}pasajero.classList.toggle('hidden',m!='p');accesoOperador.classList.toggle('hidden',m!='p'||!!sesionOperador());accesoAdmin.classList.toggle('hidden',m!='p'||!!sesionAdmin());chofer.classList.toggle('hidden',m!='d');central.classList.toggle('hidden',m!='c');chatPrivado.classList.toggle('hidden',m!='h');panelControl.classList.toggle('hidden',m!='a');tabP.classList.toggle('active',m=='p');tabD.classList.toggle('active',m=='d');tabC.classList.toggle('active',m=='c');tabH.classList.toggle('active',m=='h');tabA.classList.toggle('active',m=='a');if(m=='a')pintarPanel();render();if(m=='h')scrollChat()}
+function datos(){let e=estimar();return{id:Date.now(),fecha:new Date().toLocaleString('es-MX'),nombre:nombre.value.trim()||'Pasajero',telefono:telefono.value.replace(/\D/g,''),origen:e.a[0]+(origenLibre.value?' · '+origenLibre.value:''),destino:e.b[0]+(destinoLibre.value?' · '+destinoLibre.value:''),pasajeros:pasajeros.value,hora:hora.value,nota:nota.value,tarifa:e.t,km:+e.d.toFixed(1),estado:'Pendiente',chofer:'',origenIdx:+origen.value,destinoIdx:+destino.value,operador:null,historialEstados:[{estado:'Pendiente',fecha:new Date().toLocaleTimeString('es-MX')}]}}
+function guardar(){localStorage.setItem('taxi20_viajes',JSON.stringify(viajes))}
+function pedir(){let v=datos();viajes.unshift(v);guardar();estado.textContent='✅ Solicitud guardada. Ahora envíala a central por WhatsApp; central la manda al grupo Taxi 20 y te asigna al operador más cercano. Su tarjeta aparecerá en Mi viaje.';mostrarMiViaje();render()}
+function texto(v){return '🚕 TAXI 20 · Solicitud de viaje\nNombre: '+v.nombre+'\nRecoger: '+v.origen+'\nDestino: '+v.destino+'\nHora: '+v.hora+'\nPasajeros: '+v.pasajeros+'\nTarifa estimada: $'+esc(v.tarifa)+' MXN\nNota: '+(v.nota||'Sin nota')}
+function abrir(u){if(window.Android&&Android.abrirUrl)Android.abrirUrl(u);else window.open(u,'_blank')}
+function whats(){let v=viajes[0]||datos();let tel=(cfg.centralTel||'').replace(/\D/g,'');abrir(tel?'https://wa.me/52'+tel+'?text='+encodeURIComponent(texto(v)):'https://wa.me/?text='+encodeURIComponent(texto(v)))}
+function whatsGrupo(){let v=viajes[0]||datos();abrir('https://wa.me/?text='+encodeURIComponent('📻 '+(cfg.grupo||'Taxi 20')+' · Central publica solicitud\n'+texto(v)+'\nCentral asigna al operador más cercano.'))}
+function guardarCentral(){cfg.grupo=grupoNombre.value.trim()||'Taxi 20';cfg.centralTel=centralTel.value.replace(/\D/g,'');localStorage.setItem('taxi20_cfg',JSON.stringify(cfg));centralEstado.textContent='✅ Central guardada: '+cfg.grupo+(cfg.centralTel?' · '+cfg.centralTel:'');render()}
+function canal(quien,txt){radio.unshift({id:Date.now()+Math.random(),fecha:new Date().toLocaleTimeString('es-MX'),quien:quien||'Central',tipo:'texto',texto:txt});guardarRadio()}
+function snapshotOperador(d){let op=(typeof operador!=='undefined')?operador:{};return{nombre:(d&&d.nombre)||op.nombre||choferNombre.value||'Operador Taxi 20',unidad:(d&&d.unidad)||op.unidad||unidad.value||'',telefono:(d&&d.telefono)||op.telefono||'',foto:(d&&d.foto)||op.foto||'',zona:(d&&d.zona)||'',zonaIdx:(d&&d.zonaIdx!=null?d.zonaIdx:null)}}
+function ubicacion(){if(!navigator.geolocation){estado.textContent='Este celular no entregó ubicación.';return}navigator.geolocation.getCurrentPosition(p=>{origenLibre.value='GPS '+p.coords.latitude.toFixed(5)+','+p.coords.longitude.toFixed(5);estado.textContent='📍 Ubicación agregada como referencia.'},()=>estado.textContent='No se pudo obtener ubicación. Escribe la referencia.')}
+function disponible(){cfg.disp=!cfg.disp;localStorage.setItem('taxi20_cfg',JSON.stringify(cfg));render()}
+function guardarTarifa(){if(!(typeof sesionAdmin=='function'&&sesionAdmin()))return;cfg.base=+base.value||40;cfg.porkm=+porkm.value||12;localStorage.setItem('taxi20_cfg',JSON.stringify(cfg));estimar()}
+function cambiar(id,est){let v=viajes.find(x=>x.id==id);if(!v)return;v.estado=est;v.historialEstados=v.historialEstados||[];v.historialEstados.push({estado:est,fecha:new Date().toLocaleTimeString('es-MX')});if(est=='Asignado'||est=='Aceptado'){v.estado='Asignado';v.operador=snapshotOperador(null);v.chofer=v.operador.nombre+(v.operador.unidad?' · '+v.operador.unidad:'')}let quien=(v.operador&&v.operador.nombre)||choferNombre.value||'Central';let msgs={'Asignado':'🚕 Operador asignado: '+v.chofer+' va por '+v.nombre+' en '+v.origen,'En camino':'🚕 En camino a recoger: '+v.origen+' → '+v.destino,'Llegó':'📍 Llegué al punto, esperando cliente: '+v.origen,'Cliente a bordo':'🧍 Cliente a bordo: '+v.nombre+' · '+v.origen+' → '+v.destino,'Completado':'🏁 Viaje terminado: '+v.origen+' → '+v.destino+' · $'+v.tarifa,'Cancelado':'❌ Viaje cancelado: '+v.origen+' → '+v.destino};canal(quien,msgs[est]||est);if(est=='Completado'||est=='Cancelado'){roster.forEach(d=>{if(v.chofer&&v.chofer.includes(d.nombre))d.estado='Disponible'});guardarRoster()}guardar();render()}
+function contactar(tel,msg){if(tel)abrir('https://wa.me/52'+tel+'?text='+encodeURIComponent(msg));else avisoT20('El pasajero no dejó WhatsApp')}
+function grupoEstado(id){let v=viajes.find(x=>x.id==id);if(!v)return;abrir('https://wa.me/?text='+encodeURIComponent('📻 '+(cfg.grupo||'Taxi 20')+'\n'+((v.operador&&v.operador.nombre)||v.chofer||'Operador')+': '+v.estado+'\nCliente: '+v.nombre+'\n'+v.origen+' → '+v.destino))}
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function pintarMiViaje(){let v=viajes[0];centralInfoPasajero.textContent='Central '+(cfg.grupo||'Taxi 20')+(cfg.centralTel?': WhatsApp '+cfg.centralTel:' (número aún no configurado por central)');if(!v)return;let pasos=['Pendiente','Asignado','En camino','Llegó','Cliente a bordo','Completado'];let idx=pasos.indexOf(v.estado);let linea=pasos.map((p,i)=>'<span class="badge" style="'+(i<=idx?'background:#f7c948;color:#111;font-weight:800':'')+'">'+p+'</span>').join(' → ');let op=v.operador;let tarjeta=op?'<div class="opcard" style="margin-top:10px">'+(op.foto?'<img src="'+op.foto+'">':'<div style="font-size:64px">🚕</div>')+'<h2>'+esc(op.nombre)+'</h2><div>'+esc(op.unidad||'Unidad Taxi 20')+'</div><div>'+(op.telefono?'WhatsApp '+esc(op.telefono):'')+'</div><b>Este operador va por ti · TAXI 20</b></div>'+(op.telefono?'<button class="green" onclick="contactar(\''+op.telefono+'\',\'Hola, soy tu pasajero de Taxi 20.\')">💬 WhatsApp a mi operador</button>':''):'<p class="small">⏳ Esperando que central asigne al operador más cercano. En cuanto lo asigne, aquí verás su tarjeta.</p>';miViaje.innerHTML='<span class="badge">'+esc(v.estado)+'</span> <b>$'+esc(v.tarifa)+'</b><br><b>'+esc(v.origen)+'</b> → <b>'+esc(v.destino)+'</b><div style="margin:10px 0;line-height:2">'+linea+'</div>'+tarjeta}
+function item(v,driver){return `<div class="item"><span class="badge">${esc(v.estado)}</span> <b>$${esc(v.tarifa)}</b><br><b>${esc(v.origen)}</b> → <b>${esc(v.destino)}</b><br><span class="small">${esc(v.fecha)} · ${esc(v.nombre)} · ${esc(v.hora)} · ${esc(v.pasajeros)} pasajero(s) ${v.chofer?'· '+esc(v.chofer):''}<br>${esc(v.nota||'')}</span>${driver?`<button class="dark" onclick="ruta(${+v.id||0})">🧭 Ver ruta en mapa</button><button onclick="cambiar(${+v.id||0},'Asignado')">✅ Tomar / aceptar viaje</button><div class="row"><button class="dark" onclick="cambiar(${+v.id||0},'En camino')">🚕 En camino</button><button class="dark" onclick="cambiar(${+v.id||0},'Llegó')">📍 Llegué</button></div><button onclick="cambiar(${+v.id||0},'Cliente a bordo')">🧍 CLIENTE A BORDO</button><button class="dark" onclick="cambiar(${+v.id||0},'Completado')">🏁 Viaje terminado</button><button class="green" onclick="grupoEstado(${+v.id||0})">📻 Avisar estado al grupo WhatsApp</button><button class="green" onclick="contactar('${esc(v.telefono||'')}','Hola, soy de TAXI 20. Acepté tu viaje.')">💬 WhatsApp pasajero</button><button class="red" onclick="cambiar(${+v.id||0},'Cancelado')">Cancelar</button>`:''}${v.estado=='Completado'?`<div class="stars">Calificar: ${[1,2,3,4,5].map(n=>`<button onclick="calificar(${+v.id||0},${n})">${v.calificacion>=n?'★':'☆'}</button>`).join('')}</div>`:''}</div>`}
+function render(){dispTxt.textContent=cfg.disp?'🟢 Disponible en este celular.':'🔴 No disponible.';dispBtn.textContent=cfg.disp?'🔴 Dejar de estar disponible':'🟢 Estoy disponible';
+lista.innerHTML=viajes.length?viajes.map(v=>item(v,true)).join(''):'<p class="small">No hay solicitudes todavía. Pide un viaje en modo Pasajero para probar.</p>';
+historial.innerHTML=viajes.length?viajes.map(v=>item(v,false)).join(''):'<p class="small">Sin viajes guardados.</p>';
+pintarMiViaje();lugares.innerHTML=LUGARES.slice(0,-1).map(l=>'<div class="item">📍 '+l[0]+'</div>').join('')}
+function borrar(){if(!(typeof sesionAdmin=='function'&&sesionAdmin()))return;if(confirmarT20('¿Borrar historial de este celular?')){viajes=[];guardar();render()}}
+
+let radio=JSON.parse(localStorage.getItem('taxi20_radio')||'[]');
+let roster=JSON.parse(localStorage.getItem('taxi20_roster')||'[{"nombre":"Taxi 20-1","estado":"Disponible"}]');
+function guardarRadio(){radio=radio.slice(0,50);try{localStorage.setItem('taxi20_radio',JSON.stringify(radio))}catch(e){let n=radio.length;while(n>5){n-=5;try{localStorage.setItem('taxi20_radio',JSON.stringify(radio.slice(0,n)));radio=radio.slice(0,n);break}catch(e2){}}}}
+function guardarRoster(){localStorage.setItem('taxi20_roster',JSON.stringify(roster))}
+function radioMsg(txt){chatRapido(txt)}
+function radioWhats(){let r=radio[0];abrir('https://wa.me/?text='+encodeURIComponent('📻 TAXI 20 · '+(r?r.quien+': '+r.texto:'Canal Taxi 20')))}
+function agregarChofer(){let n=nuevoChofer.value.trim();if(!n)return;roster.push({nombre:n,estado:'Disponible',telefono:nuevoChoferTel.value.replace(/\D/g,''),zona:LUGARES[+nuevoChoferZona.value][0],zonaIdx:+nuevoChoferZona.value});nuevoChofer.value='';nuevoChoferTel.value='';guardarRoster();render()}
+function estadoChofer(i,est){roster[i].estado=est;guardarRoster();render()}
+function distanciaOperador(v,d){let o=LUGARES[v.origenIdx!=null?v.origenIdx:9];let z=LUGARES[d.zonaIdx!=null?d.zonaIdx:9];return km(o,z)}
+function asignarA(id,i){let v=viajes.find(x=>x.id==id);let d=roster[i];if(!v||!d||d.estado!='Disponible')return;v.estado='Asignado';v.operador=snapshotOperador(d);v.chofer=d.nombre;d.estado='Ocupado';v.historialEstados=v.historialEstados||[];v.historialEstados.push({estado:'Asignado',fecha:new Date().toLocaleTimeString('es-MX')});canal('Central','🚕 Central asigna al más cercano: '+d.nombre+(d.zona?' (estaba en '+d.zona+', ~'+distanciaOperador(v,d).toFixed(1)+' km)':'')+' va por '+v.nombre+' en '+v.origen+' → '+v.destino+' · $'+v.tarifa);guardar();guardarRoster();render()}
+function asignar(id,sel){asignarA(id,+sel.value)}
+function asignarCercano(id){let v=viajes.find(x=>x.id==id);let disp=roster.map((d,i)=>({d,i,dist:distanciaOperador(v,d)})).filter(x=>x.d.estado=='Disponible').sort((a,b)=>a.dist-b.dist);if(!disp.length){avisoT20('No hay operadores disponibles');return}asignarA(id,disp[0].i)}
+let _oldRender=render;
+render=function(){_oldRender();
+if(typeof pintarChat=='function')pintarChat();
+let cols=['Pendiente','Asignado','En camino','Llegó','Cliente a bordo','Completado'];
+board.innerHTML=cols.map(c=>`<div class="col"><b>${c}</b><br><span class="fare">${viajes.filter(v=>v.estado==c||(c=='Pendiente'&&v.estado=='Aceptado')).length}</span>${viajes.filter(v=>v.estado==c).map(v=>`<div class="small">• ${esc(v.origen)} → ${esc(v.destino)} $${esc(v.tarifa)}</div>`).join('')}</div>`).join('');
+choferes.innerHTML=roster.map((d,i)=>`<div class="item"><b>${esc(d.nombre)}</b> <span class="small">${d.zona?'📍 '+esc(d.zona):''} ${d.telefono?'· '+esc(d.telefono):''}</span> <span class="badge">${d.estado=='Disponible'?'🟢 Disponible':d.estado=='Ocupado'?'🟡 Ocupado':'🔴 Fuera'}</span><div class="row"><button class="dark" onclick="estadoChofer(${i},'Disponible')">🟢 Disponible</button><button class="dark" onclick="estadoChofer(${i},'Ocupado')">🟡 Ocupado</button></div><button class="dark" onclick="estadoChofer(${i},'Fuera')">🔴 Fuera de servicio</button></div>`).join('');
+let pend=viajes.filter(v=>v.estado=='Pendiente');
+cola.innerHTML=pend.length?pend.map(v=>{let orden=roster.map((d,i)=>({d,i,dist:distanciaOperador(v,d)})).sort((a,b)=>(a.d.estado=='Disponible'?0:1)-(b.d.estado=='Disponible'?0:1)||a.dist-b.dist);return `<div class="item"><b>${esc(v.origen)} → ${esc(v.destino)}</b> · $${esc(v.tarifa)}<br><span class="small">${esc(v.nombre)} · ${esc(v.hora)} · Central publica en el grupo y asigna al más cercano:</span><button onclick="asignarCercano(${+v.id||0})">📻 Asignar al más cercano</button><select id="asig${+v.id||0}">${orden.map(x=>`<option value="${x.i}" ${x.d.estado!='Disponible'?'disabled':''}>${esc(x.d.nombre)} · ${esc(x.d.estado)}${x.d.zona?' · '+esc(x.d.zona)+' ~'+x.dist.toFixed(1)+' km':''}</option>`).join('')}</select><button class="dark" onclick="asignar(${+v.id||0},document.getElementById('asig${+v.id||0}'))">Asignar elegido</button><button class="green" onclick="grupoEstado(${+v.id||0})">💬 Publicar solicitud en grupo WhatsApp</button></div>`}).join(''):'<p class="small">No hay viajes pendientes en la cola.</p>';
+};
+
+let operador=JSON.parse(localStorage.getItem('taxi20_operador')||'{}');
+function pintarOperador(){if(operador.foto){opFoto.src=operador.foto;opFoto.style.display=''}else{opFoto.removeAttribute('src');opFoto.style.display='none'};opNombreCard.textContent=operador.nombre||choferNombre.value||'Operador Taxi 20';opUnidadCard.textContent=operador.unidad||unidad.value||'Unidad / placas';opTelCard.textContent=operador.telefono?'WhatsApp '+operador.telefono:'';let cs=viajes.filter(v=>v.calificacion);opRatingCard.textContent=cs.length?'⭐ '+(cs.reduce((a,v)=>a+v.calificacion,0)/cs.length).toFixed(1)+' · '+cs.length+' calificación(es)':'⭐ Sin calificaciones todavía';if(operador.nombre)choferNombre.value=operador.nombre;if(operador.unidad)unidad.value=operador.unidad;if(operador.telefono)opTelefono.value=operador.telefono}
+function subirFoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let c=document.createElement('canvas');let m=Math.min(img.width,img.height);c.width=c.height=400;let x=c.getContext('2d');x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,400,400);operador.foto=c.toDataURL('image/jpeg',.82);localStorage.setItem('taxi20_operador',JSON.stringify(operador));pintarOperador()};img.src=r.result};r.readAsDataURL(f)}
+function guardarOperador(){operador.nombre=choferNombre.value.trim();operador.unidad=unidad.value.trim();operador.telefono=opTelefono.value.replace(/\D/g,'');localStorage.setItem('taxi20_operador',JSON.stringify(operador));pintarOperador();avisoT20('Tarjeta digital guardada')}
+function compartirTarjeta(){guardarOperador();abrir('https://wa.me/?text='+encodeURIComponent('🪪 TAXI 20 · Nuevo León\nOperador: '+(operador.nombre||'')+'\nUnidad: '+(operador.unidad||'')+'\nWhatsApp: '+(operador.telefono||'')+'\n'+opRatingCard.textContent))}
+function calificar(id,n){let v=viajes.find(x=>x.id==id);if(v){v.calificacion=n;guardar();render();pintarOperador()}}
+function ruta(id){let v=viajes.find(x=>x.id==id);if(v)abrir('https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(v.origen+', Nuevo León')+'&destination='+encodeURIComponent(v.destino+', Nuevo León')+'&travelmode=driving')}
+let servidor=JSON.parse(localStorage.getItem('taxi20_servidor')||'{}');
+function pintarServidor(){srvUrl.value=servidor.url||'';srvKey.value=servidor.key||'';if(servidor.url)srvEstado.textContent='Servidor guardado. Prueba la conexión; si marca error, falta correr el SQL Taxi 20.'}
+function guardarServidor(){servidor={url:srvUrl.value.trim().replace(/\/$/,''),key:srvKey.value.trim()};localStorage.setItem('taxi20_servidor',JSON.stringify(servidor));srvEstado.textContent='💾 Servidor guardado en este celular.'}
+function srvHeaders(){return{apikey:servidor.key,Authorization:'Bearer '+servidor.key,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'}}
+async function probarServidor(){guardarServidor();if(!servidor.url||!servidor.key){srvEstado.textContent='Pega URL y llave pública.';return}try{let r=await fetch(servidor.url+'/rest/v1/taxi20_viajes?select=id&limit=1',{headers:srvHeaders()});srvEstado.textContent=r.ok?'✅ Conectado. La tabla taxi20_viajes responde.':'⚠️ El servidor respondió, pero falta el permiso de las tablas Taxi 20 (SQL corto). No es la llave: es un permiso en Supabase.'}catch(e){srvEstado.textContent='⚠️ No se pudo conectar. Revisa internet y URL.'}}
+async function subirServidor(){guardarServidor();try{let rows=viajes.map(v=>({id:String(v.id),estado:v.estado,origen:v.origen,destino:v.destino,tarifa:v.tarifa,payload:v,actualizado_en:new Date().toISOString()}));let r=await fetch(servidor.url+'/rest/v1/taxi20_viajes',{method:'POST',headers:srvHeaders(),body:JSON.stringify(rows)});srvEstado.textContent=r.ok?'⬆️ Viajes subidos al servidor Taxi 20.':'⚠️ No subió: '+r.status+'. ¿Ya se corrió el SQL?'}catch(e){srvEstado.textContent='⚠️ No se pudo subir.'}}
+async function bajarServidor(){guardarServidor();try{let r=await fetch(servidor.url+'/rest/v1/taxi20_viajes?select=payload&order=actualizado_en.desc&limit=100',{headers:srvHeaders()});if(!r.ok)throw 0;let rows=await r.json();let ids=new Set(viajes.map(v=>v.id));rows.forEach(x=>{if(x.payload&&!ids.has(x.payload.id))viajes.push(x.payload)});viajes.sort((a,b)=>b.id-a.id);guardar();render();srvEstado.textContent='⬇️ Viajes bajados: '+rows.length+'.'}catch(e){srvEstado.textContent='⚠️ No se pudo bajar. ¿Ya se corrió el SQL?'}}
+
+
+// --- Roles v4.3: solo operadores ---
+// Pasajero solo pide. Chofer/Central solo operadores aprobados.
+// Cualquier operador aprobado aprueba a otros; central es una función entre operadores.
+function lsGet(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch(e){return d}}
+async function hashTxt(t){try{let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('taxi20:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=0;for(let c of t)h=(h*31+c.charCodeAt(0))>>>0;return 'h'+h}}
+function sesionOperador(){return lsGet('taxi20_sesion_operador',null)}
+function rolTxt(r){return r=='ambos'?'🚕📻 Operador + Central':r=='central'?'📻 Central en turno':'🚕 Operador / chofer'}
+function operadoresAprobados(){return lsGet('taxi20_operadores_aprobados',[])}
+// v4.3: nadie entra como operador/central sin aprobación del administrador.
+// La sesión guardada se revalida siempre contra la lista aprobada por el administrador;
+// una sesión vieja o auto-registrada (sin aprobadoPor:'admin') se cierra sola.
+function sesionOperadorValida(){let ses=sesionOperador();if(!ses)return null;
+let op=operadoresAprobados().find(o=>o.aprobado&&o.aprobadoPor=='admin'&&!o.suspendido&&o.nombre==ses.nombre&&(o.unidad||'')==(ses.unidad||''));
+if(!op){localStorage.removeItem('taxi20_sesion_operador');return null}
+return{nombre:op.nombre,unidad:op.unidad,telefono:op.telefono,rol:op.rol}}
+function aplicarRoles(){let ses=sesionOperadorValida();let hayOperadores=operadoresAprobados().length>0;
+// Migración v2.3 -> v4.3: se borra el PIN anterior; los operadores aprobados se conservan.
+localStorage.removeItem('taxi20_admin_pin_hash');
+let adm=(typeof sesionAdmin=='function')?sesionAdmin():null;tabsRoles.classList.toggle('hidden',!ses&&!adm);tabA.classList.toggle('hidden',!adm);barraOperador.classList.toggle('hidden',!ses);soloOperador.classList.toggle('hidden',!adm);accesoAdmin.classList.toggle('hidden',!!adm);
+accesoOperador.classList.toggle('hidden',!!ses);setupPrimerOperador.classList.add('hidden');loginOperador.classList.remove('hidden');
+if(ses){sesionTxt.textContent='🚕 Operador: '+ses.nombre+(ses.unidad?' · '+ses.unidad:'')+' · '+rolTxt(ses.rol);
+choferNombre.value=ses.nombre||choferNombre.value;unidad.value=ses.unidad||unidad.value;if(ses.telefono)opTelefono.value=ses.telefono;pintarOperador();pintarGestion()}
+else{chofer.classList.add('hidden');central.classList.add('hidden');chatPrivado.classList.add('hidden');pasajero.classList.remove('hidden');accesoOperador.classList.remove('hidden');
+tabP.classList.add('active');tabD.classList.remove('active');tabC.classList.remove('active')}}
+function toggleAcceso(){panelAcceso.classList.toggle('hidden');aplicarRoles()}
+async function configurarPrimerOperador(){let nom=setupNombre.value.trim();
+if(!nom){accesoEstado.textContent='⚠️ Escribe tu nombre para solicitar acceso.';return}
+let sols=lsGet('taxi20_solicitudes_operador',[]);
+sols.unshift({id:Date.now(),nombre:nom,unidad:setupUnidad.value.trim(),telefono:setupTelefono.value.replace(/\D/g,''),rolSolicitado:setupRol.value,estado:'pendiente',fecha:new Date().toLocaleString('es-MX')});
+localStorage.setItem('taxi20_solicitudes_operador',JSON.stringify(sols));
+accesoEstado.textContent='📩 Solicitud pendiente. El administrador debe aprobarte y darte tu código; todavía no puedes entrar.';aplicarRoles()}
+async function entrarOperador(){let nom=loginNombre.value.trim().toLowerCase(),cod=loginCodigo.value.trim();if(!nom||!cod){accesoEstado.textContent='⚠️ Escribe nombre o unidad y tu código personal.';return}
+let h=await hashTxt(cod);let op=operadoresAprobados().find(o=>o.aprobado&&o.aprobadoPor=='admin'&&!o.suspendido&&o.codigoHash==h&&(o.nombre.toLowerCase()==nom||(o.unidad||'').toLowerCase()==nom));
+if(!op){accesoEstado.textContent='⛔ Sin aprobación del administrador, suspendido o código incorrecto. Deja tu solicitud abajo y espera la aprobación.';return}
+localStorage.setItem('taxi20_sesion_operador',JSON.stringify({nombre:op.nombre,unidad:op.unidad,telefono:op.telefono,rol:op.rol}));
+accesoEstado.textContent='✅ Bienvenido, '+op.nombre;aplicarRoles();modo('d')}
+function solicitarAcceso(){let nom=solNombre.value.trim();if(!nom){accesoEstado.textContent='⚠️ Escribe tu nombre para solicitar acceso.';return}
+let sols=lsGet('taxi20_solicitudes_operador',[]);let uni=solUnidad.value.trim();
+if(sols.some(x=>x.estado=='pendiente'&&x.nombre.toLowerCase()==nom.toLowerCase()&&(x.unidad||'').toLowerCase()==uni.toLowerCase())){
+accesoEstado.textContent='⏳ Tu solicitud ya está pendiente. Espera a que el administrador te apruebe y te dé tu código.';return}
+sols.unshift({id:Date.now(),nombre:nom,unidad:uni,telefono:solTelefono.value.replace(/\D/g,''),rolSolicitado:(document.getElementById('solRol')||{}).value||'operador',estado:'pendiente',fecha:new Date().toLocaleString('es-MX')});
+localStorage.setItem('taxi20_solicitudes_operador',JSON.stringify(sols));
+accesoEstado.textContent='📩 Solicitud enviada y pendiente. Todavía no puedes entrar: el administrador te aprueba como operador, central u operador + central y te entrega tu código.'}
+function pintarGestion(){if(!sesionAdmin()){pendientes.innerHTML='<p class="small">🛡️ Las aprobaciones las hace el administrador en su panel de control.</p>';aprobados.innerHTML='';return}let sols=lsGet('taxi20_solicitudes_operador',[]);let ops=operadoresAprobados();let ses=sesionOperador();
+pendientes.innerHTML=sols.length?sols.map((x,i)=>`<div class="item"><b>${esc(x.nombre)}</b> · ${esc(x.unidad||'')}<br><span class="small">${esc(x.fecha)} · ${esc(x.telefono||'')}</span><label>Código personal para este operador</label><input id="codSol${i}" type="password" placeholder="Código personal"><label>Función</label><select id="rolSol${i}"><option value="operador">Operador / chofer</option><option value="central">Central (operador en turno de central)</option><option value="ambos">🚕📻 Operador + Central (las dos funciones)</option></select><div class="row"><button onclick="aprobarSolicitud(${i})">✅ Aprobar operador</button><button class="red" onclick="rechazarSolicitud(${i})">Rechazar</button></div></div>`).join(''):'<p class="small">Sin solicitudes pendientes.</p>';
+aprobados.innerHTML=ops.length?ops.map((o,i)=>{let yo=ses&&o.nombre==ses.nombre&&(o.unidad||'')==(ses.unidad||'');return `<div class="item">✅ <b>${esc(o.nombre)}</b> · ${esc(o.unidad||'')} · ${rolTxt(o.rol)}${yo?' · <b>tú</b>':`<button class="red" onclick="quitarOperador(${i})">Quitar acceso</button>`}</div>`}).join(''):'<p class="small">Sin operadores aprobados.</p>'}
+async function aprobarSolicitud(i){if(!sesionAdmin())return;let sols=lsGet('taxi20_solicitudes_operador',[]);let x=sols[i];let cod=document.getElementById('codSol'+i).value.trim();let rol=document.getElementById('rolSol'+i).value;
+if(!x||cod.length<4){gestionEstado.textContent='⚠️ Pon un código personal de mínimo 4 para aprobar.';return}
+let ops=operadoresAprobados();ops.push({nombre:x.nombre,unidad:x.unidad,telefono:x.telefono,rol:rol,codigoHash:await hashTxt(cod),aprobado:true,aprobadoPor:'admin',aprobadoEn:new Date().toISOString()});
+localStorage.setItem('taxi20_operadores_aprobados',JSON.stringify(ops));sols.splice(i,1);localStorage.setItem('taxi20_solicitudes_operador',JSON.stringify(sols));
+gestionEstado.textContent='✅ '+x.nombre+' ya es operador Taxi 20. Entrégale su código en persona o por WhatsApp privado.';pintarGestion()}
+function rechazarSolicitud(i){if(!sesionAdmin())return;let sols=lsGet('taxi20_solicitudes_operador',[]);sols.splice(i,1);localStorage.setItem('taxi20_solicitudes_operador',JSON.stringify(sols));pintarGestion()}
+async function agregarOperadorAprobado(){if(!sesionAdmin())return;let nom=nuevoOpNombre.value.trim(),cod=nuevoOpCodigo.value.trim();
+if(!nom||cod.length<4){gestionEstado.textContent='⚠️ Nombre y código personal de mínimo 4.';return}
+let ops=operadoresAprobados();ops.push({nombre:nom,unidad:nuevoOpUnidad.value.trim(),telefono:nuevoOpTelefono.value.replace(/\D/g,''),rol:nuevoOpRol.value,codigoHash:await hashTxt(cod),aprobado:true,aprobadoPor:'admin',aprobadoEn:new Date().toISOString()});
+localStorage.setItem('taxi20_operadores_aprobados',JSON.stringify(ops));gestionEstado.textContent='✅ Operador aprobado: '+nom;pintarGestion()}
+function quitarOperador(i){if(!sesionAdmin())return;let ops=operadoresAprobados();let ses=sesionOperador();let o=ops[i];
+if(o&&ses&&o.nombre==ses.nombre&&(o.unidad||'')==(ses.unidad||'')){gestionEstado.textContent='⚠️ No te puedes quitar tu propio acceso.';return}
+ops.splice(i,1);localStorage.setItem('taxi20_operadores_aprobados',JSON.stringify(ops));pintarGestion()}
+function cerrarSesionOperador(){localStorage.removeItem('taxi20_sesion_operador');aplicarRoles();ir('cliente');accesoEstado.textContent='🔒 Sesión operador cerrada. Volviste al inicio.'}
+
+pintarOperador();grupoNombre.value=cfg.grupo||'Taxi 20';centralTel.value=cfg.centralTel||'';pintarServidor();estimar();render();aplicarRoles();
+let mapaNLObj=null,mapaNLListo=false;
+function capaTeselas(mapa,estadoId){
+ let cargadas=0,errores=0,respaldo=false;
+ let estado=t=>{let e=document.getElementById(estadoId);if(e)e.textContent=t};
+ let capa=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
+ capa.on('tileload',()=>{cargadas++;estado('🗺️ Mapa cargado. Toca un punto 🚕 para ver el lugar.')});
+ capa.on('tileerror',()=>{errores++;
+  if(!respaldo&&cargadas==0&&errores>=3){respaldo=true;mapa.removeLayer(capa);
+   let c2=L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'});
+   c2.on('tileload',()=>{cargadas++;estado('🗺️ Mapa cargado. Toca un punto 🚕 para ver el lugar.')});
+   c2.on('tileerror',()=>{if(cargadas==0)estado('⚠️ El mapa no cargó (sin internet o bloqueado). Usa la lista de lugares de abajo o el botón de abrir en el navegador.')});
+   c2.addTo(mapa);estado('🗺️ Probando otra fuente de mapa…')}});
+ capa.addTo(mapa);return capa}
+function abrirMapaExterno(){let u='https://www.openstreetmap.org/#map=9/25.68/-100.25';
+ try{if(window.Android&&Android.abrirUrl){Android.abrirUrl(u);return}}catch(e){}
+ window.open(u,'_blank')}
+function mostrarMapaNL(){
+ let cont=document.getElementById('map');if(!cont)return;
+ if(typeof L=='undefined'){cont.innerHTML='<p style="color:#111;padding:15px">⚠️ No cargó la librería del mapa (sin internet). Usa la lista de lugares de abajo.</p>';
+  let e=document.getElementById('mapaEstado');if(e)e.textContent='⚠️ Mapa sin conexión. La lista de lugares sí funciona.';return}
+ try{
+  if(!mapaNLObj){
+   mapaNLObj=L.map('map',{zoomControl:true}).setView([25.68,-100.25],9);
+   capaTeselas(mapaNLObj,'mapaEstado');
+   LUGARES.slice(0,-1).forEach(l=>L.marker([l[1],l[2]],{icon:L.divIcon({className:'',html:'<div class="pinlbl">🚕</div>',iconSize:[36,36],iconAnchor:[18,18]})}).addTo(mapaNLObj).bindPopup('🚕 '+l[0]));
+   mapaNLListo=true}
+  [0,150,400,900].forEach(ms=>setTimeout(()=>{try{mapaNLObj.invalidateSize();mapaNLObj.setView(mapaNLObj.getCenter(),mapaNLObj.getZoom())}catch(e){}},ms));
+ }catch(e){cont.innerHTML='<p style="color:#111;padding:15px">⚠️ Mapa sin conexión. Usa la lista de lugares de abajo.</p>'}}
+</script>
+<script>
+// --- v2.3: mapa en vivo pasajero (taxi, ruta, ETA) + GPS operador con consentimiento ---
+let mapaVivo=null,mkTaxi=null,mkRecoge=null,mkDestino=null,lineaRuta=null,rutaCache={},simTimer=null,gpsWatch=null,ultimaSubidaGPS=0;
+function coordLugar(idx,def){let l=LUGARES[idx!=null?idx:def];return[l[1],l[2]]}
+function distKmLL(a,b){return km(['',a[0],a[1]],['',b[0],b[1]])/1.3}
+function viajeActivo(){return viajes.find(v=>['Asignado','En camino','Llegó','Cliente a bordo'].includes(v.estado))||viajes[0]}
+function faseRuta(v){return v.estado=='Cliente a bordo'?'destino':'recogida'}
+function destinoRuta(v){return faseRuta(v)=='destino'?coordLugar(v.destinoIdx,0):coordLugar(v.origenIdx,9)}
+function etaDe(v){if(!v||v.taxiLat==null)return null;let d=distKmLL([v.taxiLat,v.taxiLng],destinoRuta(v));return{km:d,min:Math.max(1,Math.round(d/30*60))}}
+function iconoTaxi(){return L.divIcon({className:'',html:'<div class="taxipin">🚕</div>',iconSize:[44,44],iconAnchor:[22,22]})}
+function iconoPin(e){return L.divIcon({className:'',html:'<div class="pinlbl">'+e+'</div>',iconSize:[36,36],iconAnchor:[18,18]})}
+function initMapaVivo(){if(typeof L=='undefined')return;
+ if(!mapaVivo){try{mapaVivo=L.map('mapaVivo').setView([25.60,-100.03],11);
+  if(typeof capaTeselas=='function')capaTeselas(mapaVivo,null);
+  else L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(mapaVivo)}catch(e){document.getElementById('mapaVivo').innerHTML='<p style="color:#111;padding:15px">Mapa en vivo sin conexión. La ETA sigue abajo.</p>';return}}
+ [0,200,600].forEach(ms=>setTimeout(()=>{try{mapaVivo.invalidateSize()}catch(e){}},ms))}
+async function trazarRuta(v){if(!mapaVivo||v.taxiLat==null)return;let desde=[v.taxiLat,v.taxiLng],hasta=destinoRuta(v);
+let clave=faseRuta(v)+':'+desde.map(x=>x.toFixed(3)).join(',')+'->'+hasta.join(',');
+let puntos=rutaCache[clave];
+if(!puntos){puntos=[desde,hasta];
+try{let u='https://router.project-osrm.org/route/v1/driving/'+desde[1]+','+desde[0]+';'+hasta[1]+','+hasta[0]+'?overview=full&geometries=geojson';
+let r=await fetch(u);if(r.ok){let j=await r.json();let c=j.routes&&j.routes[0]&&j.routes[0].geometry.coordinates;
+if(c&&c.length>1)puntos=c.map(p=>[p[1],p[0]])}}catch(e){}
+rutaCache[clave]=puntos}
+if(lineaRuta)lineaRuta.remove();
+lineaRuta=L.polyline(puntos,{color:faseRuta(v)=='destino'?'#25d366':'#f7c948',weight:6,opacity:.95}).addTo(mapaVivo)}
+function pintarVivo(){initMapaVivo();let v=viajeActivo();let info=document.getElementById('vivoInfo'),etaEl=document.getElementById('vivoEta');
+if(!v){etaEl.textContent='—';return}
+let recoge=coordLugar(v.origenIdx,9),dest=coordLugar(v.destinoIdx,0);
+if(mapaVivo){if(!mkRecoge)mkRecoge=L.marker(recoge,{icon:iconoPin('🙋')}).addTo(mapaVivo).bindPopup('🙋 Aquí te recogen: '+esc(v.origen));
+else mkRecoge.setLatLng(recoge);
+if(!mkDestino)mkDestino=L.marker(dest,{icon:iconoPin('🏁')}).addTo(mapaVivo).bindPopup('🏁 Destino: '+esc(v.destino));
+else mkDestino.setLatLng(dest);
+if(v.taxiLat!=null){if(!mkTaxi)mkTaxi=L.marker([v.taxiLat,v.taxiLng],{icon:iconoTaxi()}).addTo(mapaVivo);
+else mkTaxi.setLatLng([v.taxiLat,v.taxiLng]);
+mkTaxi.bindPopup('🚕 '+esc((v.operador&&v.operador.nombre)||v.chofer||'Taxi 20')+' · '+esc(v.estado));
+trazarRuta(v);
+let pts=[[v.taxiLat,v.taxiLng],recoge,dest];mapaVivo.fitBounds(pts,{padding:[35,35]})}
+setTimeout(()=>{if(mapaVivo)mapaVivo.invalidateSize()},150)}
+let op=v.operador;let eta=etaDe(v);
+if(v.estado=='Pendiente'){etaEl.textContent='⏳ Esperando operador';info.innerHTML='<p class="small">Central todavía no asigna. En cuanto asigne al más cercano, verás su tarjeta y el taxi en el mapa.</p>';return}
+if(v.estado=='Completado'||v.estado=='Cancelado'){etaEl.textContent=v.estado=='Completado'?'🏁 Viaje terminado':'❌ Cancelado';
+info.innerHTML='<p class="small">'+esc(v.origen)+' → '+esc(v.destino)+' · $'+esc(v.tarifa)+'</p>';return}
+let fase=faseRuta(v)=='destino'?'🧍 Cliente a bordo · trayecto a tu destino':'🚕 Tu taxi va en camino a recogerte';
+etaEl.textContent=eta?(eta.km<0.15?'📍 Ya llegó':'⏱️ Llega en ~'+eta.min+' min'):'⏱️ Calculando…';
+info.innerHTML='<b>'+fase+'</b><br><span class="small">'+(eta?eta.km.toFixed(1)+' km restantes · ':'')+esc(v.origen)+' → '+esc(v.destino)+'<br>'+
+(op?'Operador: <b>'+esc(op.nombre)+'</b> '+(op.unidad?'· '+esc(op.unidad):'')+'<br>':'')+
+(v.gpsReal?'📍 Ubicación GPS real del operador'+(v.taxiActualizado?' · actualizada '+esc(v.taxiActualizado):''):
+'🧪 Simulación local de prueba (un solo celular). Con servidor conectado y GPS del operador aceptado, aquí se ve su ubicación real.')+'</span>'}
+// Simulación local: mueve el taxi hacia recogida y luego a destino
+function arrancarSimulacion(v){detenerSimulacion();if(!v||v.gpsReal)return;
+if(v.taxiLat==null){let ini=(v.operador&&v.operador.zonaIdx!=null)?coordLugar(v.operador.zonaIdx,9):
+[coordLugar(v.origenIdx,9)[0]+0.018,coordLugar(v.origenIdx,9)[1]-0.022];
+v.taxiLat=ini[0];v.taxiLng=ini[1];v.simulacion=true;guardar()}
+simTimer=setInterval(()=>{let vv=viajes.find(x=>x.id==v.id);
+if(!vv||!['En camino','Cliente a bordo'].includes(vv.estado)||vv.gpsReal){detenerSimulacion();return}
+let meta=destinoRuta(vv);let d=distKmLL([vv.taxiLat,vv.taxiLng],meta);
+if(d<0.12){vv.taxiLat=meta[0];vv.taxiLng=meta[1];guardar();pintarVivo();detenerSimulacion();return}
+let paso=Math.min(0.14,0.5/Math.max(d,0.5)*0.14+0.03);
+vv.taxiLat+=(meta[0]-vv.taxiLat)*paso;vv.taxiLng+=(meta[1]-vv.taxiLng)*paso;
+vv.taxiActualizado=new Date().toLocaleTimeString('es-MX');let e=etaDe(vv);vv.etaMin=e?e.min:null;vv.rutaFase=faseRuta(vv);
+guardar();pintarVivo()},2000);pintarVivo()}
+function detenerSimulacion(){if(simTimer){clearInterval(simTimer);simTimer=null}}
+function probarVivo(){let v=viajes[0];
+if(!v||['Completado','Cancelado'].includes(v.estado)){v=datos();v.nombre=v.nombre=='Pasajero'?'Pasajero (prueba)':v.nombre;viajes.unshift(v)}
+v.operador=v.operador||{nombre:'Operador Taxi 20 (prueba)',unidad:'Taxi 20-1',telefono:'',foto:'',zona:'Valle del Roble, Cadereyta',zonaIdx:10};
+v.chofer=v.operador.nombre;v.estado='En camino';v.gpsReal=false;v.taxiLat=null;v.taxiLng=null;
+guardar();render();arrancarSimulacion(v);
+document.getElementById('mapaVivo').scrollIntoView({behavior:'smooth',block:'center'})}
+// GPS real del operador, solo con consentimiento y viaje activo
+function toggleGPSVivo(){if(gpsWatch!=null){detenerGPS('📍 Ubicación en vivo apagada por el operador.');return}
+if(!document.getElementById('consentGPS').checked){gpsEstado.textContent='⚠️ Primero marca la casilla de aceptación.';return}
+let v=viajeActivo();
+if(!v||!['Asignado','En camino','Llegó','Cliente a bordo'].includes(v.estado)){gpsEstado.textContent='⚠️ No hay viaje activo. La ubicación solo se comparte durante un viaje.';return}
+if(!navigator.geolocation){gpsEstado.textContent='⚠️ Este celular no entregó GPS.';return}
+detenerSimulacion();
+gpsWatch=navigator.geolocation.watchPosition(p=>{let vv=viajeActivo();if(!vv)return;
+vv.taxiLat=p.coords.latitude;vv.taxiLng=p.coords.longitude;vv.gpsReal=true;vv.simulacion=false;
+vv.taxiActualizado=new Date().toLocaleTimeString('es-MX');let e=etaDe(vv);vv.etaMin=e?e.min:null;vv.rutaFase=faseRuta(vv);
+guardar();gpsEstado.textContent='🟢 Compartiendo GPS en vivo · '+vv.taxiActualizado+(e?' · ETA ~'+e.min+' min':'');
+pintarVivo();
+if(servidor.url&&servidor.key&&Date.now()-ultimaSubidaGPS>15000){ultimaSubidaGPS=Date.now();subirServidor()}},
+()=>{gpsEstado.textContent='⚠️ No se pudo obtener GPS. Revisa el permiso de ubicación.'},
+{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+gpsBtn.textContent='🔴 Apagar ubicación en vivo';gpsEstado.textContent='📍 Buscando señal GPS…'}
+function detenerGPS(msg){if(gpsWatch!=null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}
+let b=document.getElementById('gpsBtn');if(b)b.textContent='📍 Activar ubicación en vivo';
+let g=document.getElementById('gpsEstado');if(g&&msg)g.textContent=msg}
+// Hooks sobre el flujo existente
+let _cambiar23=cambiar;
+cambiar=function(id,est){_cambiar23(id,est);let v=viajes.find(x=>x.id==id);if(!v)return;
+if(est=='En camino'||est=='Cliente a bordo'){if(est=='Cliente a bordo'&&!v.gpsReal){/* sigue desde recogida */}
+arrancarSimulacion(v)}
+if(est=='Completado'||est=='Cancelado'){detenerSimulacion();detenerGPS('📍 Viaje cerrado: ubicación en vivo apagada automáticamente.')}
+pintarVivo()};
+let _render23=render;
+render=function(){_render23();pintarVivo()};
+pintarVivo();
+let _v23=viajeActivo();
+if(_v23&&['En camino','Cliente a bordo'].includes(_v23.estado)&&!_v23.gpsReal)arrancarSimulacion(_v23);
+</script>
+
+<script>
+// --- v4.3: Panel de control administrador (correo + contraseña, hash local, listo para servidor) ---
+function adminCuenta(){return lsGet('taxi20_admin_cuenta',null)}
+function sesionAdmin(){return lsGet('taxi20_sesion_admin',null)}
+async function hashAdmin(email,pass,salt){return hashTxt('admin:'+salt+':'+email.trim().toLowerCase()+':'+pass)}
+function toggleAdmin(){panelAdminLogin.classList.toggle('hidden');pintarAdminLogin()}
+function pintarAdminLogin(){let c=adminCuenta();setupAdmin.classList.toggle('hidden',!!c);loginAdmin.classList.toggle('hidden',!c)}
+async function configurarAdmin(){if(adminCuenta()){adminEstado.textContent='⚠️ Ya hay administrador en este celular. Entra con tu correo y contraseña.';pintarAdminLogin();return}
+let email=adminSetupEmail.value.trim().toLowerCase(),p1=adminSetupPass.value,p2=adminSetupPass2.value;
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){adminEstado.textContent='⚠️ Escribe un correo válido.';return}
+if(p1.length<8){adminEstado.textContent='⚠️ Contraseña mínimo 8 caracteres.';return}
+if(p1!=p2){adminEstado.textContent='⚠️ Las contraseñas no coinciden.';return}
+let salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+let cuenta={email:email,salt:salt,passHash:await hashAdmin(email,p1,salt),rol:'administrador',creado:new Date().toISOString()};
+localStorage.setItem('taxi20_admin_cuenta',JSON.stringify(cuenta));
+localStorage.setItem('taxi20_sesion_admin',JSON.stringify({email:email,rol:'administrador',desde:new Date().toISOString()}));
+adminSetupPass.value='';adminSetupPass2.value='';
+adminEstado.textContent='✅ Administrador creado. Ya estás en tu panel de control.';aplicarRoles();modo('a')}
+async function entrarAdmin(){let c=adminCuenta();if(!c){adminEstado.textContent='⚠️ Primero crea el administrador en este celular.';pintarAdminLogin();return}
+let email=adminEmail.value.trim().toLowerCase(),pass=adminPass.value;
+if(email!=c.email||await hashAdmin(email,pass,c.salt)!=c.passHash){adminEstado.textContent='⛔ Correo o contraseña incorrectos.';return}
+localStorage.setItem('taxi20_sesion_admin',JSON.stringify({email:email,rol:'administrador',desde:new Date().toISOString()}));
+adminPass.value='';adminEstado.textContent='✅ Bienvenido al panel, administrador.';aplicarRoles();modo('a')}
+function cerrarAdmin(){localStorage.removeItem('taxi20_sesion_admin');aplicarRoles();ir('cliente');adminEstado.textContent='🔒 Sesión administrador cerrada. El panel quedó protegido.'}
+function pintarPanel(){if(!sesionAdmin())return;let adm=sesionAdmin();adminSesionTxt.textContent='🛡️ Administrador: '+adm.email+' · sesión desde '+new Date(adm.desde).toLocaleString('es-MX');
+let ops=operadoresAprobados(),sols=lsGet('taxi20_solicitudes_operador',[]);
+let activos=viajes.filter(v=>!['Completado','Cancelado'].includes(v.estado)).length;
+let ingreso=viajes.filter(v=>v.estado=='Completado').reduce((a,v)=>a+(+v.tarifa||0),0);
+adminStats.innerHTML=[['👥 Operadores',ops.length],['📩 Solicitudes',sols.length],['🧾 Viajes activos',activos],['✅ Completados',viajes.filter(v=>v.estado=='Completado').length],['💵 Tarifas completadas','$'+ingreso],['💬 Mensajes chat',radio.length]].map(x=>'<div class="col"><div class="small">'+x[0]+'</div><div class="fare">'+x[1]+'</div></div>').join('');
+adminPendientes.innerHTML=sols.length?sols.map((x,i)=>`<div class="item"><b>${esc(x.nombre)}</b> · ${esc(x.unidad||'')}<br><span class="small">${esc(x.fecha)} · ${esc(x.telefono||'')}</span><label>Código personal</label><input id="admCodSol${i}" type="password" placeholder="Código personal"><span class="small"> · pide: ${x.rolSolicitado=='central'?'📻 Central':x.rolSolicitado=='ambos'?'🚕📻 Operador + Central':'🚕 Operador'}</span><label>Función que aprueba el administrador</label><select id="admRolSol${i}"><option value="operador" ${x.rolSolicitado=='operador'||!x.rolSolicitado?'selected':''}>Operador / chofer</option><option value="central" ${x.rolSolicitado=='central'?'selected':''}>Central en turno</option><option value="ambos" ${x.rolSolicitado=='ambos'?'selected':''}>🚕📻 Operador + Central</option></select><div class="row"><button onclick="adminAprobarSolicitud(${i})">✅ Aprobar</button><button class="red" onclick="adminRechazarSolicitud(${i})">Rechazar</button></div></div>`).join(''):'<p class="small">Sin solicitudes pendientes.</p>';
+adminAprobados.innerHTML=ops.length?ops.map((o,i)=>`<div class="item">${o.aprobadoPor=='admin'?(o.suspendido?'⛔':'✅'):'⏳'} <b>${esc(o.nombre)}</b> · ${esc(o.unidad||'')} · ${rolTxt(o.rol)}${o.suspendido?' · <b>suspendido</b>':''}${o.aprobadoPor!='admin'?' · <b>sin aprobación del administrador: no puede entrar</b>':''}${o.aprobadoPor!='admin'?`<label>Función al aprobar</label><select id="admRolRe${i}"><option value="operador" ${o.rol=='operador'||!o.rol?'selected':''}>Operador / chofer</option><option value="central" ${o.rol=='central'?'selected':''}>Central en turno</option><option value="ambos" ${o.rol=='ambos'?'selected':''}>🚕📻 Operador + Central</option></select><button onclick="adminReaprobar(${i})">✅ Aprobar como administrador</button>`:`<label>Cambiar función (solo administrador)</label><select id="admRolCambio${i}"><option value="operador" ${o.rol=='operador'||!o.rol?'selected':''}>🚕 Solo operador</option><option value="central" ${o.rol=='central'?'selected':''}>📻 Solo central</option><option value="ambos" ${o.rol=='ambos'?'selected':''}>🚕📻 Operador + Central</option></select><button class="dark" onclick="adminCambiarRol(${i})">🔁 Cambiar función</button>`}<div class="row"><button class="dark" onclick="adminSuspender(${i})">${o.suspendido?'▶️ Reactivar':'⏸️ Suspender'}</button><button class="red" onclick="adminQuitarOperador(${i})">Quitar acceso</button></div></div>`).join(''):'<p class="small">Sin operadores aprobados todavía.</p>';
+adminViajes.innerHTML=viajes.length?viajes.slice(0,30).map(v=>`<div class="item"><b>${esc(v.estado)}</b> · $${esc(v.tarifa||'')} · ${esc(v.origen||'')} → ${esc(v.destino||'')}<br><span class="small">${esc(v.nombre||'')} · ${esc(v.operadorAsignado||'sin asignar')} · ${esc(v.fecha||'')}</span><div class="row"><button class="dark" onclick="adminCancelarViaje(${+v.id||0})">Cancelar viaje</button><button class="red" onclick="adminBorrarViaje(${+v.id||0})">Borrar registro</button></div></div>`).join(''):'<p class="small">Sin viajes registrados.</p>';
+admBase.value=cfg.base;admPorkm.value=cfg.porkm;admGrupo.value=cfg.grupo||'Taxi 20';admCentralTel.value=cfg.centralTel||''}
+async function adminAprobarSolicitud(i){if(!sesionAdmin())return;let sols=lsGet('taxi20_solicitudes_operador',[]);let x=sols[i];let cod=document.getElementById('admCodSol'+i).value.trim();let rol=document.getElementById('admRolSol'+i).value;
+if(!x||cod.length<4){adminGestionEstado.textContent='⚠️ Código personal mínimo 4.';return}
+let ops=operadoresAprobados();ops.push({nombre:x.nombre,unidad:x.unidad,telefono:x.telefono,rol:rol,codigoHash:await hashTxt(cod),aprobado:true,aprobadoPor:'admin',aprobadoEn:new Date().toISOString(),suspendido:false});
+localStorage.setItem('taxi20_operadores_aprobados',JSON.stringify(ops));sols.splice(i,1);localStorage.setItem('taxi20_solicitudes_operador',JSON.stringify(sols));
+adminGestionEstado.textContent='✅ Operador aprobado: '+x.nombre+'. Entrégale su código en privado.';pintarPanel();pintarGestion()}
+function adminRechazarSolicitud(i){if(!sesionAdmin())return;let sols=lsGet('taxi20_solicitudes_operador',[]);sols.splice(i,1);localStorage.setItem('taxi20_solicitudes_operador',JSON.stringify(sols));pintarPanel()}
+async function adminAgregarOperador(){if(!sesionAdmin())return;let nom=admOpNombre.value.trim(),cod=admOpCodigo.value.trim();
+if(!nom||cod.length<4){adminGestionEstado.textContent='⚠️ Nombre y código mínimo 4.';return}
+let ops=operadoresAprobados();ops.push({nombre:nom,unidad:admOpUnidad.value.trim(),telefono:admOpTelefono.value.replace(/\D/g,''),rol:admOpRol.value,codigoHash:await hashTxt(cod),aprobado:true,aprobadoPor:'admin',aprobadoEn:new Date().toISOString(),suspendido:false});
+localStorage.setItem('taxi20_operadores_aprobados',JSON.stringify(ops));adminGestionEstado.textContent='✅ Operador aprobado: '+nom;pintarPanel();pintarGestion()}
+function adminReaprobar(i){if(!sesionAdmin())return;let ops=operadoresAprobados();if(!ops[i])return;
+ops[i].rol=(document.getElementById('admRolRe'+i)||{}).value||ops[i].rol||'operador';
+ops[i].aprobado=true;ops[i].aprobadoPor='admin';ops[i].aprobadoEn=new Date().toISOString();ops[i].suspendido=false;
+localStorage.setItem('taxi20_operadores_aprobados',JSON.stringify(ops));
+adminGestionEstado.textContent='✅ '+ops[i].nombre+' aprobado por el administrador como '+rolTxt(ops[i].rol)+'. Ya puede entrar con su código.';pintarPanel();pintarGestion()}
+function adminCambiarRol(i){if(!sesionAdmin())return;let ops=operadoresAprobados();if(!ops[i]||ops[i].aprobadoPor!='admin')return;
+ops[i].rol=(document.getElementById('admRolCambio'+i)||{}).value||ops[i].rol||'operador';
+localStorage.setItem('taxi20_operadores_aprobados',JSON.stringify(ops));aplicarRoles();pintarPanel();pintarGestion();
+adminGestionEstado.textContent='🔁 '+ops[i].nombre+' ahora es '+rolTxt(ops[i].rol)+'. Si está en la app, el cambio se aplica al revalidar su sesión.'}
+function adminSuspender(i){if(!sesionAdmin())return;let ops=operadoresAprobados();ops[i].suspendido=!ops[i].suspendido;localStorage.setItem('taxi20_operadores_aprobados',JSON.stringify(ops));aplicarRoles();pintarPanel()}
+function adminQuitarOperador(i){if(!sesionAdmin())return;if(!confirmarT20('¿Quitar acceso a este operador?'))return;let ops=operadoresAprobados();ops.splice(i,1);localStorage.setItem('taxi20_operadores_aprobados',JSON.stringify(ops));pintarPanel();pintarGestion()}
+function adminCancelarViaje(id){if(!sesionAdmin())return;let v=viajes.find(x=>x.id==id);if(v){v.estado='Cancelado';guardar();render();pintarPanel()}}
+function adminBorrarViaje(id){if(!sesionAdmin())return;if(!confirmarT20('¿Borrar este registro de viaje?'))return;viajes=viajes.filter(x=>x.id!=id);guardar();render();pintarPanel()}
+function adminGuardarTarifa(){if(!sesionAdmin())return;cfg.base=+admBase.value||40;cfg.porkm=+admPorkm.value||12;base.value=cfg.base;porkm.value=cfg.porkm;localStorage.setItem('taxi20_cfg',JSON.stringify(cfg));estimar();adminAjustesEstado.textContent='✅ Tarifa guardada.'}
+function adminGuardarCentral(){if(!sesionAdmin())return;cfg.grupo=admGrupo.value.trim()||'Taxi 20';cfg.centralTel=admCentralTel.value.replace(/\D/g,'');grupoNombre.value=cfg.grupo;centralTel.value=cfg.centralTel;localStorage.setItem('taxi20_cfg',JSON.stringify(cfg));render();adminAjustesEstado.textContent='✅ Central guardada.'}
+function adminRespaldo(){if(!sesionAdmin())return;let data={app:'Taxi 20',version:'4.3',fecha:new Date().toISOString(),administrador:sesionAdmin().email,operadores:operadoresAprobados().map(o=>({nombre:o.nombre,unidad:o.unidad,telefono:o.telefono,rol:o.rol,suspendido:!!o.suspendido})),viajes:viajes,cfg:cfg};
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='taxi20-respaldo.json';a.click();adminAjustesEstado.textContent='⬇️ Respaldo descargado, sin contraseñas ni códigos.'}
+async function adminCambiarPass(){if(!sesionAdmin())return;let c=adminCuenta();let actual=admPassActual.value,nueva=admPassNueva.value;
+if(await hashAdmin(c.email,actual,c.salt)!=c.passHash){adminAjustesEstado.textContent='⛔ Contraseña actual incorrecta.';return}
+if(nueva.length<8){adminAjustesEstado.textContent='⚠️ Nueva contraseña mínimo 8.';return}
+c.salt=Math.random().toString(36).slice(2)+Date.now().toString(36);c.passHash=await hashAdmin(c.email,nueva,c.salt);
+localStorage.setItem('taxi20_admin_cuenta',JSON.stringify(c));admPassActual.value='';admPassNueva.value='';adminAjustesEstado.textContent='✅ Contraseña de administrador cambiada.'}
+pintarAdminLogin();aplicarRoles();
+</script>
+
+<script>
+// --- v4.3: Chat privado Taxi 20 (burbujas tipo WhatsApp, notas de voz reproducibles) ---
+function chatQuien(){let ses=(typeof sesionOperador=='function')?sesionOperador():null;if(ses)return ses.nombre+(ses.unidad?' · '+ses.unidad:'');let adm=(typeof sesionAdmin=='function')?sesionAdmin():null;if(adm)return 'Central / Administrador';return 'Central'}
+function fmtDur(seg){seg=Math.max(0,Math.round(seg||0));return Math.floor(seg/60)+':'+String(seg%60).padStart(2,'0')}
+function ondasHTML(id){let h='';for(let i=0;i<22;i++){let alto=6+((id*7+i*13)%22);h+='<i style="height:'+alto+'px"></i>'}return h}
+function pintarChat(){let yo=chatQuien();let msgs=radio.slice().reverse();
+chatLista.innerHTML=msgs.length?msgs.map(r=>{let mia=(r.quien==yo);
+let cuerpo=r.tipo=='voz'&&r.audio?'<div class="vozrow"><button class="playbtn" id="play'+r.id+'" onclick="toggleAudio('+r.id+')">▶</button><div class="ondas" id="ondas'+r.id+'">'+ondasHTML(r.id)+'</div><span class="vozdur" id="dur'+r.id+'">'+fmtDur(r.duracion)+'</span></div><audio id="aud'+r.id+'" src="'+r.audio+'" preload="metadata"></audio>':esc(r.texto||'');
+return '<div class="bub '+(mia?'mia':'otra')+'">'+(mia?'':'<div class="quien">'+esc(r.quien)+'</div>')+cuerpo+'<div class="hora">'+esc(r.fecha||'')+(mia?' ✓✓':'')+'</div></div>'}).join('')
+:'<p class="small" style="text-align:center">Sin mensajes todavía. Escribe o manda una nota de voz 🎙️</p>'}
+function scrollChat(){setTimeout(()=>{chatLista.scrollTop=chatLista.scrollHeight},60)}
+function chatEnviar(){let t=chatTexto.value.trim();if(!t)return;radio.unshift({id:Date.now(),fecha:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),quien:chatQuien(),tipo:'texto',texto:t});chatTexto.value='';guardarRadio();render();scrollChat()}
+function chatRapido(t){if(!t)return;radio.unshift({id:Date.now(),fecha:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),quien:chatQuien(),tipo:'texto',texto:t});guardarRadio();render();scrollChat()}
+let audioActual=null;
+function toggleAudio(id){let a=document.getElementById('aud'+id),btn=document.getElementById('play'+id),dur=document.getElementById('dur'+id),ondas=document.getElementById('ondas'+id);if(!a)return;
+if(audioActual&&audioActual!=a){audioActual.pause()}
+if(a.paused){a.play();btn.textContent='⏸';audioActual=a}else{a.pause();btn.textContent='▶'}
+a.ontimeupdate=()=>{if(dur)dur.textContent=fmtDur(a.currentTime)+' / '+fmtDur(a.duration||0);if(ondas&&a.duration){let n=Math.floor(ondas.children.length*a.currentTime/a.duration);for(let i=0;i<ondas.children.length;i++)ondas.children[i].classList.toggle('on',i<n)}};
+a.onended=()=>{btn.textContent='▶';if(dur)dur.textContent=fmtDur(a.duration||0);if(ondas)for(let i=0;i<ondas.children.length;i++)ondas.children[i].classList.remove('on')}}
+let grabadora=null,grabChunks=[],grabStream=null,grabInicio=0,grabTimer=null,grabCancelada=false,grabPendiente=false,grabNativa=false;
+window.__vozNativa=function(b64,dur){grabNativa=false;limpiarGrabacion();
+ if(!b64){chatEstado.textContent='⚠️ No se grabó audio. Toca 🎙️, habla y toca ➤ Enviar audio.';return}
+ radio.unshift({id:Date.now(),fecha:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),quien:chatQuien(),tipo:'voz',texto:'Nota de voz',audio:'data:audio/mp4;base64,'+b64,duracion:Math.max(1,dur||1)});
+ guardarRadio();render();scrollChat();chatEstado.textContent='✅ Nota de voz enviada al chat privado. Tócala con ▶ para reproducirla.'};
+window.__vozError=function(msg){grabNativa=false;limpiarGrabacion(msg||'⚠️ No se pudo grabar. Toca 🎙️ para intentar otra vez o manda texto.')};
+function limpiarGrabacion(msg){clearInterval(grabTimer);grabTimer=null;
+ if(grabStream){try{grabStream.getTracks().forEach(t=>t.stop())}catch(e){}grabStream=null}
+ grabadora=null;grabChunks=[];grabPendiente=false;grabCancelada=false;
+ grabBar.classList.add('hidden');grabTiempo.textContent='0:00';
+ micBtn.classList.remove('grabando');micBtn.textContent='🎙️';
+ if(msg)chatEstado.textContent=msg}
+async function grabarVoz(){if(grabNativa){detenerVoz();return}
+if(grabadora&&grabadora.state=='recording'){detenerVoz();return}
+if(window.Android&&Android.iniciarGrabacion){limpiarGrabacion();
+ let r='';try{r=Android.iniciarGrabacion()}catch(e){r='error'}
+ if(r=='ok'){grabNativa=true;grabInicio=Date.now();
+  grabBar.classList.remove('hidden');micBtn.classList.add('grabando');micBtn.textContent='⏹';grabTiempo.textContent='0:00';grabBar.scrollIntoView({block:'nearest'});
+  grabTimer=setInterval(()=>{grabTiempo.textContent=fmtDur((Date.now()-grabInicio)/1000);if(Date.now()-grabInicio>180000)detenerVoz()},250);
+  chatEstado.textContent='🔴 Grabando… el micrófono se puso rojo. Toca ➤ Enviar audio o ✖ Cancelar.';return}
+ if(r=='sin_permiso'){chatEstado.textContent='🎙️ Android pide permiso de micrófono: toca Permitir y luego 🎙️ otra vez.';return}
+ chatEstado.textContent='⚠️ No se pudo iniciar la grabación. Toca 🎙️ para intentar otra vez o manda texto.';return}
+if(grabPendiente)return;
+limpiarGrabacion();
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+ limpiarGrabacion('⚠️ Este celular no entregó grabadora. Manda mensaje de texto.');return}
+grabPendiente=true;
+chatEstado.textContent='🎙️ Pidiendo permiso de micrófono… si Android pregunta, toca Permitir.';
+let stream;
+try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+catch(e){limpiarGrabacion('⚠️ Micrófono no permitido: no se está grabando. Toca 🎙️ otra vez y elige Permitir. En iPhone: abre Taxi 20 desde Safari o su icono, toca Permitir; si no pregunta: Ajustes → Safari → Micrófono → Permitir. O manda texto.');return}
+grabPendiente=false;grabStream=stream;grabChunks=[];grabCancelada=false;
+try{
+let mime=['audio/webm;codecs=opus','audio/webm','audio/mp4',''].find(m=>!m||MediaRecorder.isTypeSupported(m));
+grabadora=new MediaRecorder(grabStream,mime?{mimeType:mime}:undefined);
+grabadora.ondataavailable=ev=>{if(ev.data&&ev.data.size)grabChunks.push(ev.data)};
+grabadora.onerror=()=>{limpiarGrabacion('⚠️ Se cortó la grabación. No se envió nada; toca 🎙️ para intentar otra vez.')};
+grabStream.getTracks().forEach(t=>{t.onended=()=>{if(grabadora&&grabadora.state=='recording')detenerVoz()}});
+grabadora.onstop=()=>{let chunks=grabChunks,tipo=(grabadora&&grabadora.mimeType)||'audio/webm',
+ cancelada=grabCancelada,duracion=Math.max(1,(Date.now()-grabInicio)/1000);
+ limpiarGrabacion();
+ if(cancelada){chatEstado.textContent='Nota de voz cancelada.';return}
+ let blob=new Blob(chunks,{type:tipo});
+ if(!blob.size){chatEstado.textContent='⚠️ No se grabó audio. Toca 🎙️, habla y toca ➤ Enviar audio.';return}
+ if(blob.size>1800000){chatEstado.textContent='⚠️ Nota muy larga para guardarla en este celular. Graba una más corta.';return}
+ let lector=new FileReader();lector.onload=()=>{radio.unshift({id:Date.now(),fecha:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),quien:chatQuien(),tipo:'voz',texto:'Nota de voz',audio:lector.result,duracion:duracion});guardarRadio();render();scrollChat();chatEstado.textContent='✅ Nota de voz enviada al chat privado. Tócala con ▶ para reproducirla.'};lector.readAsDataURL(blob)};
+grabInicio=Date.now();grabadora.start(250);
+}catch(e){limpiarGrabacion('⚠️ No se pudo iniciar la grabación. No se está grabando; toca 🎙️ para intentar otra vez o manda texto.');return}
+// Solo ahora, con permiso concedido y grabadora andando, se muestra la barra roja.
+grabBar.classList.remove('hidden');micBtn.classList.add('grabando');micBtn.textContent='⏹';grabTiempo.textContent='0:00';grabBar.scrollIntoView({block:'nearest'});
+grabTimer=setInterval(()=>{grabTiempo.textContent=fmtDur((Date.now()-grabInicio)/1000);if(Date.now()-grabInicio>180000)detenerVoz()},250);
+chatEstado.textContent='🔴 Grabando… el micrófono se puso rojo. Toca ➤ Enviar audio o ✖ Cancelar.'}
+function detenerVoz(){if(grabNativa){grabNativa=false;clearInterval(grabTimer);grabTimer=null;
+ chatEstado.textContent='Enviando nota de voz…';
+ try{Android.detenerGrabacion()}catch(e){limpiarGrabacion('⚠️ No se pudo enviar la nota. Toca 🎙️ para grabar otra.')}return}
+if(grabadora&&grabadora.state=='recording'){try{grabadora.stop()}catch(e){limpiarGrabacion('Grabación detenida. Toca 🎙️ para grabar otra nota.')}}
+else limpiarGrabacion('Grabación detenida. Toca 🎙️ para grabar una nota de voz.')}
+function cancelarVoz(){if(grabNativa){grabNativa=false;try{Android.cancelarGrabacion()}catch(e){}
+ limpiarGrabacion('Nota de voz cancelada.');return}
+if(grabadora&&grabadora.state=='recording'){grabCancelada=true;detenerVoz()}
+else limpiarGrabacion('Nota de voz cancelada.')}
+limpiarGrabacion();
+chatTexto.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();chatEnviar()}});
+</script>
+
+<script>
+// --- v4.3 simple: inicio con 3 botones, una acción por pantalla, resto en Más ---
+let pantalla='inicio';
+const TITULOS={cliente:'🙋 Cliente',operador:'🚕 Operador',chat:'💬 Chat',central:'📻 Central',mas:'••• Más',tarjeta:'🪪 Mi tarjeta',admin:'🛡️ Administrador',mapa:'🗺️ Mapa',historial:'🧾 Historial'};
+function cerrarSesionVisible(){if(typeof sesionAdmin=='function'&&sesionAdmin())cerrarAdmin();else cerrarSesionOperador()}
+function actualizarCerrar(){let hay=esOperador();btnCerrarSesion.classList.toggle('hidden',!hay);btnCerrarInicio.classList.toggle('hidden',!hay)}
+function esOperador(){return !!((typeof sesionOperadorValida=='function'&&sesionOperadorValida())||(typeof sesionAdmin=='function'&&sesionAdmin()))}
+function esCentral(){let ses=(typeof sesionOperadorValida=='function')?sesionOperadorValida():null;
+return !!((typeof sesionAdmin=='function'&&sesionAdmin())||(ses&&(ses.rol=='central'||ses.rol=='ambos')))}
+function esDoble(){let ses=(typeof sesionOperadorValida=='function')?sesionOperadorValida():null;
+return !!((typeof sesionAdmin=='function'&&sesionAdmin())||(ses&&ses.rol=='ambos'))}
+function ocultarTodo(){[inicioSimple,masSimple,pasajero,accesoOperador,accesoAdmin,chofer,central,chatPrivado,panelControl,soloOperador,mapaNL].forEach(e=>{if(e)e.classList.add('hidden')});
+barraVolver.classList.toggle('hidden',pantalla=='inicio');tituloPantalla.textContent=TITULOS[pantalla]||''}
+function ir(p){
+ if(p=='historial'&&!(typeof sesionAdmin=='function'&&sesionAdmin())){pantalla='mas';ocultarTodo();masSimple.classList.remove('hidden');
+  avisoT20('🧾 Historial y servidor son solo para el administrador.');actualizarCerrar();window.scrollTo(0,0);return}
+ if((p=='chat'||p=='central'||p=='tarjeta'||p=='mapa')&&!esOperador()){pantalla='operador';ocultarTodo();accesoOperador.classList.remove('hidden');panelAcceso.classList.remove('hidden');
+  accesoEstado.textContent='🔐 Eso es solo para operadores aprobados por el administrador. Entra con tu código o deja tu solicitud.';window.scrollTo(0,0);return}
+ if(p=='central'&&!esCentral()){pantalla='operador';ocultarTodo();chofer.classList.remove('hidden');actualizarCerrar();
+  accesoEstado.textContent='📻 Central es solo para quien el administrador aprobó como central.';
+  avisoT20('📻 Central es solo para quien el administrador aprobó como central u operador + central.');window.scrollTo(0,0);return}
+ pantalla=p;ocultarTodo();
+ if(p=='inicio')inicioSimple.classList.remove('hidden');
+ if(p=='cliente')pasajero.classList.remove('hidden');
+ if(p=='operador'){if(esOperador())chofer.classList.remove('hidden');else{accesoOperador.classList.remove('hidden');panelAcceso.classList.remove('hidden')}}
+ if(p=='chat'){chatPrivado.classList.remove('hidden');pintarChat();scrollChat()}
+ if(p=='central')central.classList.remove('hidden');
+ if(p=='mas')masSimple.classList.remove('hidden');
+ if(p=='tarjeta'){chofer.classList.remove('hidden');mostrarTarjeta()}
+ if(p=='admin'){if(sesionAdmin()){panelControl.classList.remove('hidden');pintarPanel()}else{accesoAdmin.classList.remove('hidden');panelAdminLogin.classList.remove('hidden')}}
+ if(p=='mapa'){mapaNL.classList.remove('hidden');setTimeout(()=>{try{mostrarMapaNL()}catch(e){}},60)}
+ if(p=='historial')soloOperador.classList.remove('hidden');
+ actualizarCerrar();window.scrollTo(0,0);
+}
+// modo() viejo -> pantallas simples (login, botones internos, etc.)
+function modo(m){ir({p:'cliente',d:'operador',c:'central',h:'chat',a:'admin',inicio:'inicio',mas:'mas'}[m]||'inicio')}
+// Cliente: primero solo pedir; mi viaje + mapa en vivo al tocar un botón
+let cardsCliente=pasajero.querySelectorAll(':scope > .card');
+let btnMiViaje=document.createElement('button');btnMiViaje.className='dark';btnMiViaje.textContent='🧾 Ver mi viaje y mi taxi en el mapa';
+btnMiViaje.onclick=()=>{cardsCliente[1].classList.toggle('hidden');cardsCliente[2].classList.toggle('hidden');
+ btnMiViaje.textContent=cardsCliente[1].classList.contains('hidden')?'🧾 Ver mi viaje y mi taxi en el mapa':'🙈 Esconder mi viaje';
+ setTimeout(()=>{try{mapaVivo&&mapaVivo.invalidateSize()}catch(e){}},200)};
+cardsCliente[1].classList.add('hidden');cardsCliente[2].classList.add('hidden');
+pasajero.insertBefore(btnMiViaje,cardsCliente[1]);
+function mostrarMiViaje(){cardsCliente[1].classList.remove('hidden');cardsCliente[2].classList.remove('hidden')}
+// Cliente: opciones que casi no se usan, escondidas
+let opciones=document.createElement('div');opciones.className='hidden';opciones.id='opcionesCliente';
+let filaPH=pasajeros.closest('.row');filaPH.parentNode.insertBefore(opciones,filaPH);
+opciones.appendChild(filaPH);opciones.appendChild(nota.previousElementSibling);opciones.appendChild(nota);
+let btnOpciones=document.createElement('button');btnOpciones.className='dark';btnOpciones.textContent='••• Más opciones (pasajeros, hora, nota)';
+btnOpciones.onclick=()=>opciones.classList.toggle('hidden');opciones.parentNode.insertBefore(btnOpciones,opciones);
+// Operador: primero disponible + solicitudes; tarjeta y GPS en Más
+let cardsOp=chofer.querySelectorAll(':scope > .card');
+cardsOp[1].classList.add('hidden');cardsOp[2].classList.add('hidden');
+function mostrarTarjeta(){cardsOp[1].classList.remove('hidden');cardsOp[2].classList.remove('hidden');cardsOp[1].scrollIntoView()}
+let navOp=document.createElement('div');navOp.className='card';
+navOp.innerHTML='<button class="red" onclick="cerrarSesionVisible()">🔒 Cerrar sesión</button><button class="hidden" id="btnNavCentral" onclick="ir(\'central\')">📻 Central</button><button class="green" onclick="ir(\'chat\')">💬 Chat</button><button class="dark" onclick="ir(\'mas\')">••• Más</button>';
+chofer.insertBefore(navOp,cardsOp[3]);
+// v4.3: el mismo operador puede ser central. Barra de cambio de modo, sin cerrar sesión.
+function barraModo(actual){let d=document.createElement('div');d.className='card';d.id='barraModo'+actual;
+d.innerHTML='<b>🔁 Cambiar de modo</b><div class="small" id="modoTxt'+actual+'"></div><div class="row">'
++'<button '+(actual=='operador'?'':'class="dark"')+' onclick="ir(\'operador\')">🚕 Modo operador</button>'
++'<button '+(actual=='central'?'':'class="dark"')+' onclick="ir(\'central\')">📻 Modo central</button></div>'
++'<button class="green" onclick="ir(\'chat\')">💬 Chat</button>';
+return d}
+chofer.insertBefore(barraModo('operador'),chofer.firstChild);
+central.insertBefore(barraModo('central'),central.firstChild);
+function pintarModo(){let ses=(typeof sesionOperadorValida=='function')?sesionOperadorValida():null;
+let adm=(typeof sesionAdmin=='function'&&sesionAdmin());
+let txt=adm?'🛡️ Administrador: puedes usar los dos modos.':ses?(ses.rol=='ambos'?'🚕📻 Eres operador + central: cambia de modo cuando quieras, sin cerrar sesión.':'Tu función aprobada: '+rolTxt(ses.rol)):'';
+['operador','central'].forEach(m=>{let b=document.getElementById('barraModo'+m);if(!b)return;
+b.classList.toggle('hidden',!(adm||(ses&&ses.rol=='ambos')));
+let t=document.getElementById('modoTxt'+m);if(t)t.textContent=txt})}
+let _irBase=ir;ir=function(p){_irBase(p);pintarModo()};
+let _aplicarBase=aplicarRoles;aplicarRoles=function(){_aplicarBase();pintarModo()};
+pintarModo();
+ir('inicio');
+</script>
+
+<script>
+// --- v4.3 pagos por operador + estado servidor claro ---
+// Campos de cobro en tarjeta/perfil del operador (sin números de tarjeta)
+(function(){
+ let card=opTelefono.closest('.card');
+ let d=document.createElement('div');d.innerHTML=`
+ <h3>💳 Cómo cobras</h3>
+ <label>Banco</label><input id="opBanco" placeholder="Ej. BBVA, Banorte, Nu, Mercado Pago">
+ <label>Nombre del titular</label><input id="opTitular" placeholder="Nombre como está en el banco">
+ <label>CLABE para transferencia (18 números)</label><input id="opClabe" inputmode="numeric" maxlength="23" placeholder="18 números">
+ <label>Enlace de pago con tarjeta (opcional)</label><input id="opLinkPago" inputmode="url" placeholder="https://link.mercadopago.com.mx/...">
+ <p class="small">El cliente paga con tarjeta en el enlace de Mercado Pago u otro servicio. <b>La app nunca pide ni guarda números de tarjeta.</b> La CLABE sí se muestra al cliente asignado para que transfiera.</p>
+ <div class="small" id="opPagoResumen"></div>`;
+ card.insertBefore(d,card.querySelector('button[onclick="guardarOperador()"]'));
+})();
+function pagoDeOperador(){return{banco:(operador.banco||''),titular:(operador.titular||''),clabe:(operador.clabe||''),linkPago:(operador.linkPago||'')}}
+function resumenPago(op){if(!op||(!op.clabe&&!op.linkPago))return '💵 Pago: efectivo. Operador sin CLABE ni enlace de tarjeta todavía.';
+ return '💳 Pago: efectivo'+(op.clabe?' · transferencia '+(op.banco||'')+' CLABE ••••'+String(op.clabe).slice(-4):'')+(op.linkPago?' · tarjeta por enlace':'')}
+const _pintarOperador32=pintarOperador;
+pintarOperador=function(){_pintarOperador32();opBanco.value=operador.banco||'';opTitular.value=operador.titular||'';
+ opClabe.value=operador.clabe||'';opLinkPago.value=operador.linkPago||'';opPagoResumen.textContent=resumenPago(operador)};
+const _guardarOperador32=guardarOperador;
+guardarOperador=function(){let clabe=opClabe.value.replace(/\D/g,'');let link=opLinkPago.value.trim();
+ if(clabe&&clabe.length!=18){avisoT20('La CLABE debe tener 18 números. Revisa y vuelve a guardar.');return}
+ if(link&&!/^https:\/\//i.test(link)){avisoT20('El enlace de pago debe empezar con https://');return}
+ operador.banco=opBanco.value.trim();operador.titular=opTitular.value.trim();operador.clabe=clabe;operador.linkPago=link;
+ _guardarOperador32()};
+const _compartirTarjeta32=compartirTarjeta;
+compartirTarjeta=function(){guardarOperador();abrir('https://wa.me/?text='+encodeURIComponent(
+ '🪪 TAXI 20 · Nuevo León\nOperador: '+(operador.nombre||'')+'\nUnidad: '+(operador.unidad||'')+
+ '\nWhatsApp: '+(operador.telefono||'')+'\n'+opRatingCard.textContent+'\n'+resumenPago(operador)+
+ (operador.clabe?'\nBanco: '+(operador.banco||'')+'\nTitular: '+(operador.titular||'')+'\nCLABE: '+operador.clabe:'')+
+ (operador.linkPago?'\nPagar con tarjeta: '+operador.linkPago:'')))};
+const _snapshot32=snapshotOperador;
+snapshotOperador=function(d){let r=_snapshot32(d);let src=(d&&(d.clabe||d.linkPago))?d:operador;
+ r.banco=(d&&d.banco)||src.banco||'';r.titular=(d&&d.titular)||src.titular||'';
+ r.clabe=(d&&d.clabe)||src.clabe||'';r.linkPago=(d&&d.linkPago)||src.linkPago||'';return r};
+function copiarTexto(t,msg){if(window.Android&&Android.copiar)Android.copiar(t);
+ else if(navigator.clipboard)navigator.clipboard.writeText(t);
+ let e=document.getElementById('pagoEstado');if(e)e.textContent=msg||'📋 Copiado.'}
+function marcarPago(id,metodo,confirmado){let v=viajes.find(x=>x.id==id);if(!v)return;
+ v.pagoMetodo=metodo;v.pagoEstado=confirmado?'Pagado':'Pagado por confirmar';
+ v.pagoFecha=new Date().toLocaleString('es-MX');guardar();render();
+ canal('Taxi 20','💳 Pago '+v.pagoEstado.toLowerCase()+' ('+metodo+') · $'+esc(v.tarifa)+' · '+v.origen+' → '+v.destino)}
+function cajaPago(v){if(!v)return'';let op=v.operador||{};let estado=v.pagoEstado?
+ '<p><b>💳 '+esc(v.pagoEstado)+'</b>'+(v.pagoMetodo?' · '+esc(v.pagoMetodo):'')+'</p>':'<p><b>💳 Pagar $'+esc(v.tarifa)+'</b></p>';
+ let h='<div class="card" style="margin-top:10px"><h3>💳 Pago</h3>'+estado+
+ '<button class="dark" onclick="marcarPago('+v.id+',\'Efectivo\',false)">💵 Pagué en efectivo</button>';
+ if(op.clabe)h+='<p class="small">Transferencia a '+(esc(op.banco||'banco'))+' · '+esc(op.titular||op.nombre||'')+
+  '<br><b style="font-size:19px;letter-spacing:1px">'+esc(op.clabe)+'</b></p>'+
+  '<button onclick="copiarTexto(\''+op.clabe+'\',\'📋 CLABE copiada. Transfiere $'+esc(v.tarifa)+' desde tu banco.\')">📋 Copiar CLABE</button>'+
+  '<button class="dark" onclick="marcarPago('+v.id+',\'Transferencia\',false)">✅ Ya transferí</button>';
+ if(op.linkPago)h+='<button class="green" onclick="abrir(\''+esc(op.linkPago)+'\')">💳 Pagar con tarjeta</button>'+
+  '<button class="dark" onclick="marcarPago('+v.id+',\'Tarjeta\',false)">✅ Ya pagué con tarjeta</button>';
+ if(!op.clabe&&!op.linkPago)h+='<p class="small">Tu operador todavía no puso CLABE ni enlace de tarjeta: por ahora efectivo.</p>';
+ return h+'<div class="small" id="pagoEstado"></div></div>'}
+const _pintarMiViaje32=pintarMiViaje;
+pintarMiViaje=function(){_pintarMiViaje32();let v=viajes[0];if(v&&v.operador)miViaje.innerHTML+=cajaPago(v)};
+// Panel operador: confirmar pagos
+(function(){let c=document.createElement('div');c.className='card';c.id='pagosOperadorCard';
+ c.innerHTML='<h2>💳 Pagos de viajes</h2><div id="pagosOperador"></div>';
+ chofer.appendChild(c)})();
+function pintarPagosOperador(){let el=document.getElementById('pagosOperador');if(!el)return;
+ let vs=viajes.filter(v=>v.estado!='Cancelado').slice(0,10);
+ el.innerHTML=vs.length?vs.map(v=>'<div class="item"><b>$'+esc(v.tarifa)+'</b> · '+esc(v.estado)+' · '+
+  esc(v.origen)+' → '+esc(v.destino)+'<br><span class="small">'+
+  (v.pagoEstado?'💳 '+esc(v.pagoEstado)+' · '+esc(v.pagoMetodo||''):'⏳ Sin pago marcado')+'</span>'+
+  (v.pagoEstado!='Pagado'?'<button onclick="marcarPago('+v.id+',\''+(v.pagoMetodo||'Efectivo')+'\',true)">✅ Confirmar pagado</button>':'')+
+  '</div>').join(''):'<p class="small">Sin viajes todavía.</p>'}
+// Estado servidor claro en inicio e historial
+(function(){let b=document.createElement('div');b.className='card';b.id='srvBanner';
+ inicioSimple.appendChild(b)})();
+function pintarEstadoServidor(){let ok=localStorage.getItem('taxi20_srv_ok')||'';
+ let txt,cls;
+ if(ok&&servidor.url&&servidor.key){txt='🟢 <b>Servidor conectado</b><br><span class="small">Última prueba buena: '+esc(ok)+'. Los viajes se pueden subir/bajar entre celulares.</span>'}
+ else if(servidor.url&&servidor.key){txt='🟡 <b>Servidor guardado, sin confirmar</b><br><span class="small">La app está probando sola. Si no pasa a verde, falta correr el permiso corto de Taxi 20 en Supabase.</span>'}
+ else{txt='🔴 <b>Servidor NO conectado</b><br><span class="small">La app trabaja local + WhatsApp mientras se confirma el servidor.</span>'}
+ let b=document.getElementById('srvBanner');if(b)b.innerHTML=txt;
+ if(typeof srvEstado!=='undefined'&&!srvEstado.dataset.tocado)srvEstado.innerHTML=txt}
+const _probar32=probarServidor;
+probarServidor=async function(){srvEstado.dataset.tocado='1';await _probar32();
+ if(/Conectado/.test(srvEstado.textContent))localStorage.setItem('taxi20_srv_ok',new Date().toLocaleString('es-MX'));
+ else localStorage.removeItem('taxi20_srv_ok');pintarEstadoServidor()};
+const _guardarSrv32=guardarServidor;
+guardarServidor=function(){_guardarSrv32();localStorage.removeItem('taxi20_srv_ok');pintarEstadoServidor()};
+const _render32=render;
+render=function(){_render32();pintarPagosOperador();pintarEstadoServidor()};
+pintarOperador();render();
+</script>
+
+<script>
+// --- v4.3 servidor preconfigurado: Gama no copia ni pega nada ---
+(function(){
+ servidor={url:'https://aabqhzbxmlfdtgdvrtnl.supabase.co',key:'sb_publishable_yGwKkcXxnf6mMPPlkFfIdg_bSIO-BSM'};
+ localStorage.setItem('taxi20_servidor',JSON.stringify(servidor));
+ if(typeof pintarServidor==='function')pintarServidor();
+ let nota=document.createElement('p');nota.className='small';
+ nota.innerHTML='✅ <b>Servidor ya viene puesto en la app.</b> No tienes que copiar ni pegar la URL ni la llave. La app prueba la conexión sola al abrir.';
+ let card=srvUrl.closest('.card'); if(card)card.insertBefore(nota,card.querySelector('label'));
+ render();
+ // Prueba automática al abrir: verde si responde, aviso claro si falta el permiso SQL.
+ setTimeout(()=>{ probarServidor(); },600);
+})();
+</script>
+
+<script>
+// --- v4.3 revisión antes de compartir: sincronización automática entre celulares ---
+(function(){
+// Lo que ya estaba en este celular no se sube como nuevo al chat.
+radio.forEach(r=>{if(!r.sid)r.sid='local'});guardarRadio();
+function uuid34(){try{return crypto.randomUUID()}catch(e){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{let r=Math.random()*16|0;return (c=='x'?r:(r&0x3|0x8)).toString(16)})}}
+async function srv34(path,opts){if(!servidor.url||!servidor.key)return null;
+ try{let r=await fetch(servidor.url+'/rest/v1/'+path,Object.assign({headers:srvHeaders()},opts||{}));
+ return r.ok?r:null}catch(e){return null}}
+// Viajes: subir silencioso (upsert) y bajar mezclando cambios de otros celulares.
+async function subirAuto34(){if(!viajes.length)return;
+ let rows=viajes.slice(0,100).map(v=>({id:String(v.id),estado:v.estado,origen:v.origen,destino:v.destino,
+  tarifa:v.tarifa,payload:v,taxi_lat:(v.taxiLat!=null?v.taxiLat:null),taxi_lng:(v.taxiLng!=null?v.taxiLng:null),
+  eta_min:(v.etaMin!=null?v.etaMin:null),ruta_fase:v.rutaFase||null,gps_compartido:!!v.gpsReal,
+  actualizado_en:new Date().toISOString()}));
+ await srv34('taxi20_viajes',{method:'POST',body:JSON.stringify(rows)})}
+async function bajarAuto34(){let r=await srv34('taxi20_viajes?select=payload,actualizado_en&order=actualizado_en.desc&limit=100');
+ if(!r)return false;let rows=[];try{rows=await r.json()}catch(e){return false}
+ let cambio=false;
+ rows.forEach(x=>{if(!x.payload||x.payload.id==null)return;
+  let i=viajes.findIndex(v=>String(v.id)==String(x.payload.id));
+  if(i<0){viajes.push(x.payload);cambio=true}
+  else if(JSON.stringify(viajes[i])!=JSON.stringify(x.payload)){viajes[i]=x.payload;cambio=true}});
+ if(cambio){viajes.sort((a,b)=>b.id-a.id);guardar();render()}
+ return true}
+// Chat privado: texto y notas de voz cortas viajan por taxi20_mensajes_radio.
+async function subirChat34(m){if(!m||m.sid=='local')return;
+ let audio=(m.tipo=='voz'&&m.audio&&m.audio.length<900000)?m.audio:null;
+ let r=await srv34('taxi20_mensajes_radio',{method:'POST',body:JSON.stringify([{
+  id:m.sid,quien:m.quien,tipo:m.tipo,texto:(m.texto||'').slice(0,2000),audio_url:audio}])});
+ if(r&&m.tipo=='voz'&&!audio)chatEstado.textContent='✅ Nota guardada en este celular; era muy larga para mandarla a otros.'}
+async function bajarChat34(){let r=await srv34('taxi20_mensajes_radio?select=*&order=creado_en.desc&limit=100');
+ if(!r)return;let rows=[];try{rows=await r.json()}catch(e){return}
+ let sids=new Set(radio.map(m=>m.sid));let cambio=false;
+ rows.forEach(x=>{if(sids.has(x.id))return;
+  radio.push({id:Date.parse(x.creado_en)||Date.now(),sid:x.id,
+   fecha:new Date(x.creado_en).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),
+   quien:x.quien||'Central',tipo:x.tipo||'texto',texto:x.texto||'',
+   audio:(x.audio_url&&x.audio_url.indexOf('data:audio')==0)?x.audio_url:null,duracion:0});
+  cambio=true});
+ if(cambio){radio.sort((a,b)=>b.id-a.id);guardarRadio();render()}}
+// Enganches: cada acción importante sube sola; al abrir y cada 30 s baja sola.
+const _pedir34=pedir;pedir=function(){_pedir34();subirAuto34()};
+const _cambiar34=cambiar;cambiar=function(id,est){_cambiar34(id,est);subirAuto34()};
+if(typeof asignarA=='function'){const _a34=asignarA;asignarA=function(id,i){_a34(id,i);subirAuto34()}}
+if(typeof marcarPago=='function'){const _mp34=marcarPago;marcarPago=function(id,m,c){_mp34(id,m,c);subirAuto34()}}
+if(typeof calificar=='function'){const _cal34=calificar;calificar=function(id,n){_cal34(id,n);subirAuto34()}}
+const _guardarRadio34=guardarRadio;
+guardarRadio=function(){_guardarRadio34();
+ let m=radio[0];if(m&&!m.sid){m.sid=uuid34();_guardarRadio34();subirChat34(m)}};
+async function ciclo34(){let ok=await bajarAuto34();await bajarChat34();return ok}
+setTimeout(async()=>{if(await ciclo34()){localStorage.setItem('taxi20_srv_ok',new Date().toLocaleString('es-MX'));pintarEstadoServidor()}},1500);
+setInterval(ciclo34,30000);
+window.__taxi34={subirAuto34,bajarAuto34,bajarChat34};
+})();
+</script>
+<script>
+// --- v4.3: historial, servidor y panel solo para el administrador (Gama) ---
+// La entrada "Entrar como administrador" sí se ve, porque si no Gama no podría
+// iniciar sesión; lo que queda oculto sin sesión admin es el panel, el historial,
+// la pantalla de servidor y el semáforo de servidor del inicio.
+// La sincronización automática sigue trabajando en silencio para todos.
+function esAdmin38(){return !!(typeof sesionAdmin=='function'&&sesionAdmin())}
+function pintarSoloAdmin(){let adm=esAdmin38();
+ let bh=document.getElementById('btnMasHistorial');if(bh)bh.classList.toggle('hidden',!adm);
+ let nota=document.getElementById('notaSoloAdmin');if(nota)nota.classList.toggle('hidden',!adm);
+ let ba=document.getElementById('btnMasAdmin');if(ba)ba.textContent=adm?'🛡️ Panel de administrador':'🛡️ Entrar como administrador';
+ let banner=document.getElementById('srvBanner');if(banner)banner.classList.toggle('hidden',!adm);
+ if(!adm&&typeof soloOperador!=='undefined'&&soloOperador)soloOperador.classList.add('hidden');
+ if(!adm&&typeof panelControl!=='undefined'&&panelControl)panelControl.classList.add('hidden');
+ let tab=document.getElementById('tabA');if(tab)tab.classList.toggle('hidden',!adm)}
+const _ir38=ir;ir=function(p){_ir38(p);pintarSoloAdmin()};
+const _aplicar38=aplicarRoles;aplicarRoles=function(){_aplicar38();pintarSoloAdmin()};
+if(typeof pintarEstadoServidor=='function'){const _srv38=pintarEstadoServidor;
+ pintarEstadoServidor=function(){_srv38();pintarSoloAdmin()}}
+pintarSoloAdmin();
+</script>
+<script>
+// --- v4.3: el menú Más se ve según el rol ---
+// Sin sesión (cliente): Pedir taxi, Solicitar acceso, Entrar como administrador.
+// Operador aprobado: tarjeta, mapa y cerrar sesión. Central u operador+central:
+// además Central. Administrador: todo, incluido historial y servidor (v3.8).
+// Las pantallas directas ya tienen candado en ir(): central/tarjeta/mapa/chat
+// sin aprobación mandan a solicitar acceso; historial sin admin no abre.
+function pintarMasPorRol(){
+ let ses=(typeof sesionOperadorValida=='function')?sesionOperadorValida():null;
+ let adm=!!(typeof sesionAdmin=='function'&&sesionAdmin());
+ let rol=ses?ses.rol:null;
+ let verCentral=adm||rol=='central'||rol=='ambos';
+ let verOperador=adm||!!ses;
+ let mostrar=(id,ver)=>{let b=document.getElementById(id);if(b)b.classList.toggle('hidden',!ver)};
+ mostrar('btnMasCentral',verCentral);
+ mostrar('btnNavCentral',verCentral);
+ mostrar('btnMasTarjeta',verOperador);
+ mostrar('btnMasMapa',verOperador);
+ mostrar('btnMasCerrarOp',!!ses);
+ mostrar('btnMasSolicitar',!ses&&!adm);
+ let nota=document.getElementById('notaMas');
+ if(nota)nota.textContent=adm?'🛡️ Administrador: ves todo, incluido historial y servidor.'
+  :ses?('Tu función aprobada: '+rolTxt(rol)+'. Aquí solo ves lo de tu función.')
+  :'Central, tarjeta de operador y mapa solo aparecen para operadores aprobados por el administrador.'}
+const _ir41=ir;ir=function(p){_ir41(p);pintarMasPorRol()};
+const _aplicar41=aplicarRoles;aplicarRoles=function(){_aplicar41();pintarMasPorRol()};
+pintarMasPorRol();
+</script>
+
+<script>
+// --- v4.3 seguridad: cuenta real en el servidor (Supabase Auth) ---
+// La llave publishable en la app NO es secreta: identifica el proyecto.
+// Lo que protege los datos es RLS + la sesión (JWT) de cada persona.
+// Sin sesión la app sigue como hoy (grupo cerrado); con sesión, las
+// peticiones viajan como esa persona y el servidor aplica su rol.
+(function(){
+ let ses=null; try{ses=JSON.parse(localStorage.getItem('taxi20_auth')||'null')}catch(e){}
+ function guardarAuth(x){ses=x; if(x)localStorage.setItem('taxi20_auth',JSON.stringify(x));
+  else localStorage.removeItem('taxi20_auth'); pintarAuth()}
+ // Todas las peticiones al servidor usan el JWT si hay sesión.
+ const _headers=srvHeaders;
+ srvHeaders=function(){let h=_headers();
+  if(ses&&ses.access_token)h.Authorization='Bearer '+ses.access_token;
+  return h};
+ async function refrescar(){ if(!ses||!ses.refresh_token)return false;
+  try{let r=await fetch(servidor.url+'/auth/v1/token?grant_type=refresh_token',
+   {method:'POST',headers:{apikey:servidor.key,'Content-Type':'application/json'},
+    body:JSON.stringify({refresh_token:ses.refresh_token})});
+   if(!r.ok)return false; let j=await r.json();
+   ses.access_token=j.access_token; ses.refresh_token=j.refresh_token||ses.refresh_token;
+   ses.expira=Date.now()+(j.expires_in||3600)*1000; guardarAuth(ses); return true}catch(e){return false}}
+ async function rolServidor(){ if(!ses)return null;
+  if(ses.expira&&Date.now()>ses.expira-60000)await refrescar();
+  try{let r=await fetch(servidor.url+'/rest/v1/taxi20_perfiles?select=rol,activo,nombre,unidad&user_id=eq.'+ses.user.id,
+   {headers:srvHeaders()});
+   if(!r.ok)return 'sin_tabla'; let rows=await r.json();
+   return rows.length?rows[0]:'pendiente'}catch(e){return null}}
+ async function pintarAuth(){ let e=document.getElementById('authEstado'); if(!e)return;
+  let btn=document.getElementById('authBtn'),sal=document.getElementById('authSalir');
+  if(!ses){e.innerHTML='🔓 <b>Sin cuenta del servidor.</b> La app trabaja como grupo cerrado. '+
+    'Cuando Gama active las cuentas, entra aquí con tu correo y contraseña.';
+   if(btn)btn.classList.remove('hidden'); if(sal)sal.classList.add('hidden'); return}
+  if(btn)btn.classList.add('hidden'); if(sal)sal.classList.remove('hidden');
+  e.textContent='⏳ Revisando tu rol en el servidor…';
+  let p=await rolServidor();
+  if(p=='sin_tabla')e.innerHTML='🟡 Sesión de <b>'+esc(ses.user.email)+'</b>. Falta correr la fase 1 (SQL) en Supabase para los roles.';
+  else if(p=='pendiente'||!p||p.rol=='pendiente'||!p.activo)
+   e.innerHTML='🟡 Sesión de <b>'+esc(ses.user.email)+'</b>: <b>pendiente</b>. Gama, como administrador, debe aprobar tu rol.';
+  else e.innerHTML='🟢 Sesión de <b>'+esc(ses.user.email)+'</b> · rol en servidor: <b>'+esc(p.rol)+'</b>. El servidor ya te reconoce.'}
+ window.taxi20AuthEntrar=async function(){
+  let correo=document.getElementById('authCorreo').value.trim();
+  let pass=document.getElementById('authPass').value;
+  let e=document.getElementById('authEstado');
+  if(!correo||!pass){e.textContent='Escribe correo y contraseña.';return}
+  e.textContent='⏳ Entrando…';
+  try{let r=await fetch(servidor.url+'/auth/v1/token?grant_type=password',
+   {method:'POST',headers:{apikey:servidor.key,'Content-Type':'application/json'},
+    body:JSON.stringify({email:correo,password:pass})});
+   let j=await r.json().catch(()=>({}));
+   if(!r.ok){e.textContent='⚠️ No entró: '+(j.error_description||j.msg||'revisa correo y contraseña. Si no tienes cuenta, Gama te la crea.');return}
+   document.getElementById('authPass').value='';
+   guardarAuth({access_token:j.access_token,refresh_token:j.refresh_token,
+    expira:Date.now()+(j.expires_in||3600)*1000,user:{id:j.user.id,email:j.user.email}});
+  }catch(err){e.textContent='⚠️ Sin conexión con el servidor.'}};
+ window.taxi20AuthSalir=async function(){
+  try{await fetch(servidor.url+'/auth/v1/logout',{method:'POST',headers:srvHeaders()})}catch(e){}
+  guardarAuth(null)};
+ // Tarjeta visible en Más, para todos: es la puerta a la cuenta segura.
+ let mas=document.getElementById('masSimple');
+ if(mas){let card=document.createElement('div');card.className='card';
+  card.innerHTML='<h2>🔐 Cuenta segura (servidor)</h2>'+
+   '<p class="small">Tu correo y contraseña del servidor. El administrador aprueba tu rol: operador, central, ambos o administrador. Nadie entra solo.</p>'+
+   '<label>Correo</label><input id="authCorreo" type="email" autocomplete="username" placeholder="tu@correo.com">'+
+   '<label>Contraseña</label><input id="authPass" type="password" autocomplete="current-password" placeholder="Tu contraseña">'+
+   '<button class="go" id="authBtn" onclick="taxi20AuthEntrar()">🔐 Entrar con mi cuenta</button>'+
+   '<button class="dark hidden" id="authSalir" onclick="taxi20AuthSalir()">🔒 Salir de mi cuenta</button>'+
+   '<p class="small" id="authEstado"></p>';
+  mas.appendChild(card)}
+ pintarAuth();
+})();
+</script>
+<script>
+(function(){try{
+ var esIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var instalada=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+ var oculto=false;try{oculto=localStorage.getItem('taxi20_ios_instalar_oculto')==='1'}catch(e){}
+ if(esIOS&&!instalada&&!oculto)document.getElementById('instalarIOS').classList.remove('hidden');
+}catch(e){}})();
+</script>
+<script>
+(function(){
+  window.__t20Listo=true;
+  var s=document.getElementById('t20Estado');
+  if(s)s.textContent=window.__t20SinGuardado
+    ? '🟡 Taxi 20 abrió, pero este navegador no guarda datos. Ábrela en Safari para entrar como operador.'
+    : '✅ Taxi 20 lista. Toca una opción.';
+  if(window.__t20SinGuardado){var c=document.getElementById('instalarIOS');if(c)c.classList.remove('hidden')}
+})();
+</script>
+</body></html>
